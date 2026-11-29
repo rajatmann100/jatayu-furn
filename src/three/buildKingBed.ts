@@ -161,6 +161,13 @@ export function buildKingBedModel(
   const zCavityCenter = (zCavityStart + zCavityEnd) / 2;
   const railCenterY = clearanceY + railH / 2;
 
+  const tagPart = (mesh: THREE.Mesh, partCode: string) => {
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData.partCode = partCode;
+    return mesh;
+  };
+
   const enableShadows = (mesh: THREE.Mesh) => {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -171,21 +178,21 @@ export function buildKingBedModel(
   const sideRailLength = cavityL + railT; // Mitered cleanly into foot rail and rear rail
   const sideRailGeo = track(new RoundedBoxGeometry(railT, railH, sideRailLength, 4, 0.005));
 
-  const leftRail = enableShadows(new THREE.Mesh(sideRailGeo, woodHorizontalMat));
+  const leftRail = tagPart(new THREE.Mesh(sideRailGeo, woodHorizontalMat), 'BED-FRM-01');
   leftRail.position.set(-(cavityW / 2 + railT / 2), railCenterY, zCavityCenter);
   structureGroup.add(leftRail);
 
-  const rightRail = enableShadows(new THREE.Mesh(sideRailGeo, woodHorizontalMat));
+  const rightRail = tagPart(new THREE.Mesh(sideRailGeo, woodHorizontalMat), 'BED-FRM-01');
   rightRail.position.set(cavityW / 2 + railT / 2, railCenterY, zCavityCenter);
   structureGroup.add(rightRail);
 
   // Foot rail & rear structural cross rail
   const crossRailGeo = track(new RoundedBoxGeometry(overallW, railH, railT, 4, 0.005));
-  const footRail = enableShadows(new THREE.Mesh(crossRailGeo, woodHorizontalMat));
+  const footRail = tagPart(new THREE.Mesh(crossRailGeo, woodHorizontalMat), 'BED-FRM-02');
   footRail.position.set(0, railCenterY, zFrontOuter - railT / 2);
   structureGroup.add(footRail);
 
-  const rearFrameRail = enableShadows(new THREE.Mesh(crossRailGeo, woodHorizontalMat));
+  const rearFrameRail = tagPart(new THREE.Mesh(crossRailGeo, woodHorizontalMat), 'BED-FRM-03');
   rearFrameRail.position.set(0, railCenterY, zCavityStart - railT / 2);
   structureGroup.add(rearFrameRail);
 
@@ -225,7 +232,7 @@ export function buildKingBedModel(
   ];
 
   for (const [lx, lz] of legCoords) {
-    const leg = enableShadows(new THREE.Mesh(legGeo, woodVerticalMat));
+    const leg = tagPart(new THREE.Mesh(legGeo, woodVerticalMat), 'BED-SUP-01');
     leg.position.set(lx, glideH + legHeight / 2, lz);
     structureGroup.add(leg);
 
@@ -240,7 +247,7 @@ export function buildKingBedModel(
   const cleatGeo = track(new RoundedBoxGeometry(cleatSize, cleatSize, cavityL - 0.04, 2, 0.002));
 
   for (const side of [-1, 1]) {
-    const cleat = enableShadows(new THREE.Mesh(cleatGeo, woodHorizontalMat));
+    const cleat = tagPart(new THREE.Mesh(cleatGeo, woodHorizontalMat), 'BED-FRM-04');
     cleat.position.set(side * (cavityW / 2 - cleatSize / 2), cleatY, zCavityCenter);
     structureGroup.add(cleat);
 
@@ -256,7 +263,7 @@ export function buildKingBedModel(
   const spineH = 0.045;
   const spineY = slatTopY - slatT - spineH / 2;
   const spineGeo = track(new RoundedBoxGeometry(spineW, spineH, cavityL, 3, 0.003));
-  const spineMesh = enableShadows(new THREE.Mesh(spineGeo, woodHorizontalMat));
+  const spineMesh = tagPart(new THREE.Mesh(spineGeo, woodHorizontalMat), 'BED-SUP-02');
   spineMesh.position.set(0, spineY, zCavityCenter);
   structureGroup.add(spineMesh);
 
@@ -264,7 +271,7 @@ export function buildKingBedModel(
   const centerLegGeo = track(new THREE.CylinderGeometry(0.024, 0.02, centerLegH, 16));
   const centerGlideGeo = track(new THREE.CylinderGeometry(0.022, 0.024, glideH, 16));
   for (const zOffset of [-cavityL * 0.24, cavityL * 0.24]) {
-    const cLeg = enableShadows(new THREE.Mesh(centerLegGeo, woodVerticalMat));
+    const cLeg = tagPart(new THREE.Mesh(centerLegGeo, woodVerticalMat), 'BED-SUP-03');
     cLeg.position.set(0, glideH + centerLegH / 2, zCavityCenter + zOffset);
     structureGroup.add(cLeg);
 
@@ -281,7 +288,7 @@ export function buildKingBedModel(
   const slatStep = (lastSlatZ - firstSlatZ) / (dims.slatCount - 1);
 
   for (let i = 0; i < dims.slatCount; i++) {
-    const slat = enableShadows(new THREE.Mesh(slatGeo, slatWoodMat));
+    const slat = tagPart(new THREE.Mesh(slatGeo, slatWoodMat), 'BED-SUP-04');
     slat.position.set(0, slatTopY - slatT / 2, firstSlatZ + i * slatStep);
     structureGroup.add(slat);
   }
@@ -305,27 +312,27 @@ export function buildKingBedModel(
 
   const outerStileGeo = track(new RoundedBoxGeometry(stileW, hbSpanH, stileD, 4, 0.005));
   for (const side of [-1, 1]) {
-    const stile = enableShadows(new THREE.Mesh(outerStileGeo, woodVerticalMat));
+    const stile = tagPart(new THREE.Mesh(outerStileGeo, woodVerticalMat), 'BED-HBD-01');
     stile.position.set(side * (overallW / 2 - stileW / 2), hbSpanH / 2, 0);
     headboardPivot.add(stile);
   }
 
   // Central vertical mullion stile
   const centerStileGeo = track(new RoundedBoxGeometry(stileW * 0.85, hbSpanH - 0.12, stileD * 0.9, 3, 0.004));
-  const centerStile = enableShadows(new THREE.Mesh(centerStileGeo, woodVerticalMat));
+  const centerStile = tagPart(new THREE.Mesh(centerStileGeo, woodVerticalMat), 'BED-HBD-02');
   centerStile.position.set(0, hbSpanH / 2, 0);
   headboardPivot.add(centerStile);
 
   // Crown top rail (winged overhang) & lower backrest rail
   const crownRailH = 0.076;
   const crownRailGeo = track(new RoundedBoxGeometry(hbTotalW, crownRailH, stileD * 1.06, 4, 0.006));
-  const crownRail = enableShadows(new THREE.Mesh(crownRailGeo, woodHorizontalMat));
+  const crownRail = tagPart(new THREE.Mesh(crownRailGeo, woodHorizontalMat), 'BED-HBD-03');
   crownRail.position.set(0, hbSpanH - crownRailH / 2, 0);
   headboardPivot.add(crownRail);
 
   const lowerHbRailH = 0.064;
   const lowerHbRailGeo = track(new RoundedBoxGeometry(overallW, lowerHbRailH, stileD, 4, 0.005));
-  const lowerHbRail = enableShadows(new THREE.Mesh(lowerHbRailGeo, woodHorizontalMat));
+  const lowerHbRail = tagPart(new THREE.Mesh(lowerHbRailGeo, woodHorizontalMat), 'BED-HBD-04');
   lowerHbRail.position.set(0, 0.16, 0);
   headboardPivot.add(lowerHbRail);
 
@@ -341,7 +348,7 @@ export function buildKingBedModel(
   for (const side of [-1, 1]) {
     for (let b = 0; b < 5; b++) {
       const bx = side * (0.15 + b * 0.175);
-      const batten = enableShadows(new THREE.Mesh(battenGeo, woodVerticalMat));
+      const batten = tagPart(new THREE.Mesh(battenGeo, woodVerticalMat), 'BED-HBD-05');
       batten.position.set(bx, (hbSpanH - crownRailH + 0.18) / 2, -0.008);
       headboardPivot.add(batten);
     }

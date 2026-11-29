@@ -7,7 +7,6 @@ import {
   Hammer,
   Instagram,
   Layers,
-  Printer,
   Ruler,
   ShieldCheck,
 } from 'lucide-react';
@@ -53,19 +52,28 @@ export const App: React.FC = () => {
   const [suiteConfig, setSuiteConfig] = useState<SideTableConfig>('pair');
   const [inquiryOpen, setInquiryOpen] = useState(false);
 
-  // Dev-only automated studio render generator hook (?captureRenders=1)
+  // Dev-only automated studio render generator hook (?captureRenders=1 or ?capturePartRenders=1)
   const [renderStatus, setRenderStatus] = useState<string | null>(null);
   useEffect(() => {
-    if (
-      import.meta.env.DEV &&
-      typeof window !== 'undefined' &&
-      new URLSearchParams(window.location.search).get('captureRenders') === '1'
-    ) {
+    if (!import.meta.env.DEV || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('captureRenders') === '1') {
       setRenderStatus('Starting studio render pass...');
       import('./three/studioPhotoRenderer').then(({ generateAllStudioRenders }) => {
         generateAllStudioRenders((msg) => setRenderStatus(msg))
           .then((files) => {
             setRenderStatus(`DONE: Saved ${files.length} studio renders`);
+          })
+          .catch((err) => {
+            setRenderStatus(`ERROR: ${String(err)}`);
+          });
+      });
+    } else if (params.get('capturePartRenders') === '1') {
+      setRenderStatus('Starting part renders pass...');
+      import('./three/partPhotoRenderer').then(({ generateAllPartStudioRenders }) => {
+        generateAllPartStudioRenders((msg) => setRenderStatus(msg))
+          .then((count) => {
+            setRenderStatus(`DONE: Saved ${count} part renders`);
           })
           .catch((err) => {
             setRenderStatus(`ERROR: ${String(err)}`);
@@ -517,24 +525,15 @@ export const App: React.FC = () => {
               </button>
             </div>
 
-            {/* Primary Brochure CTAs (Commerce intentionally disconnected) */}
-            <div className="no-print mt-5 space-y-2.5">
+            {/* Primary Brochure CTA (Commerce intentionally disconnected) */}
+            <div className="mt-5">
               <button
                 type="button"
                 onClick={() => setInquiryOpen(true)}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1917] px-5 py-3.5 text-sm font-medium text-[#FAF8F4] transition hover:bg-[#2F2A27]"
               >
-                <span>Request Brochure / Commission Info</span>
+                <span>Inquire / Reserve Commission</span>
                 <ArrowUpRight className="h-4 w-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-[#D4CDC1] bg-white px-5 py-2.5 text-xs font-medium text-[#292524] transition hover:bg-[#EFEAE0]"
-              >
-                <Printer className="h-3.5 w-3.5" />
-                <span>Print / Save Architectural Spec PDF</span>
               </button>
             </div>
 

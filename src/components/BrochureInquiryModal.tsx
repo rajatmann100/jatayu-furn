@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, Instagram, Printer, X } from 'lucide-react';
+import { Check, Copy, Instagram, X } from 'lucide-react';
 import {
   FinishId,
   MeasurementUnit,
@@ -113,18 +113,6 @@ export const BrochureInquiryModal: React.FC<BrochureInquiryModalProps> = ({
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
               <span>{copied ? 'Copied Spec Summary' : 'Copy Spec Summary'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                setTimeout(() => window.print(), 200);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5CEC2] bg-[#FAF8F4] px-3 py-1.5 text-xs font-medium text-[#292524] transition hover:bg-[#EAE3D8]"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              <span>Print / Save PDF Brochure</span>
             </button>
           </div>
         </div>

@@ -132,6 +132,13 @@ export function buildSideTablesSuite(
     })
   );
 
+  const tagPart = (mesh: THREE.Mesh, partCode: string) => {
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData.partCode = partCode;
+    return mesh;
+  };
+
   const enableShadows = (mesh: THREE.Mesh) => {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -186,6 +193,9 @@ export function buildSideTablesSuite(
   const drawerFrontGeo = track(
     new RoundedBoxGeometry(drawerFrontW, drawerFrontH, 0.02, 3, 0.003)
   );
+  const drawerSideGeo = track(new RoundedBoxGeometry(0.014, 0.092, 0.36, 2, 0.002));
+  const drawerBackGeo = track(new RoundedBoxGeometry(0.425, 0.084, 0.014, 2, 0.002));
+  const drawerBottomGeo = track(new THREE.BoxGeometry(0.433, 0.008, 0.348));
 
   // Brass cylindrical drawer pull + stem
   const pullStemGeo = track(new THREE.CylinderGeometry(0.004, 0.004, 0.016, 16));
@@ -223,7 +233,7 @@ export function buildSideTablesSuite(
     // 4 Tapered Legs + Brass Glides
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
-        const leg = enableShadows(new THREE.Mesh(legGeo, woodVMat));
+        const leg = tagPart(new THREE.Mesh(legGeo, woodVMat), 'NST-LEG-01');
         leg.position.set(sx * legX, glideH + legH / 2, sz * legZ);
         tableGroup.add(leg);
 
@@ -235,7 +245,7 @@ export function buildSideTablesSuite(
 
     // Lower Slatted Shelf at exact 190mm bed clearance datum
     for (const sx of [-1, 1]) {
-      const stretcher = enableShadows(new THREE.Mesh(sideStretcherGeo, woodHMat));
+      const stretcher = tagPart(new THREE.Mesh(sideStretcherGeo, woodHMat), 'NST-SHF-01');
       stretcher.position.set(sx * legX, shelfY + stretcherH / 2, 0);
       tableGroup.add(stretcher);
     }
@@ -244,7 +254,7 @@ export function buildSideTablesSuite(
     const lastSlatZ = legZ - 0.042;
     const slatStep = (lastSlatZ - firstSlatZ) / (shelfSlatCount - 1);
     for (let i = 0; i < shelfSlatCount; i++) {
-      const slat = enableShadows(new THREE.Mesh(shelfSlatGeo, woodHMat));
+      const slat = tagPart(new THREE.Mesh(shelfSlatGeo, woodHMat), 'NST-SHF-02');
       slat.position.set(0, shelfY + stretcherH - shelfSlatT / 2 + 0.002, firstSlatZ + i * slatStep);
       tableGroup.add(slat);
     }
@@ -254,16 +264,16 @@ export function buildSideTablesSuite(
     const caseBotY = h - caseH + (panelT * 0.9) / 2;
     const caseMidY = (caseTopY + caseBotY) / 2;
 
-    const topPanel = enableShadows(new THREE.Mesh(caseTopGeo, woodHMat));
+    const topPanel = tagPart(new THREE.Mesh(caseTopGeo, woodHMat), 'NST-CAS-01');
     topPanel.position.set(0, caseTopY, 0);
     tableGroup.add(topPanel);
 
-    const botPanel = enableShadows(new THREE.Mesh(caseBottomGeo, woodHMat));
+    const botPanel = tagPart(new THREE.Mesh(caseBottomGeo, woodHMat), 'NST-CAS-02');
     botPanel.position.set(0, caseBotY, 0);
     tableGroup.add(botPanel);
 
     for (const sx of [-1, 1]) {
-      const sidePanel = enableShadows(new THREE.Mesh(caseSideGeo, woodVMat));
+      const sidePanel = tagPart(new THREE.Mesh(caseSideGeo, woodVMat), 'NST-CAS-03');
       sidePanel.position.set(sx * (w / 2 - panelT / 2), caseMidY, 0);
       tableGroup.add(sidePanel);
 
@@ -275,29 +285,43 @@ export function buildSideTablesSuite(
       }
     }
 
-    const backPanel = enableShadows(new THREE.Mesh(caseBackGeo, woodHMat));
+    const backPanel = tagPart(new THREE.Mesh(caseBackGeo, woodHMat), 'NST-CAS-04');
     backPanel.position.set(0, caseMidY, -(d / 2 - panelT * 0.5));
     tableGroup.add(backPanel);
 
     // 3-Sided Raised Gallery Tray Lip
     const lipCenterY = h + lipH / 2 - 0.001;
     for (const sx of [-1, 1]) {
-      const sRim = enableShadows(new THREE.Mesh(sideRimGeo, woodHMat));
+      const sRim = tagPart(new THREE.Mesh(sideRimGeo, woodHMat), 'NST-TRY-01');
       sRim.position.set(sx * (w / 2 - rimT / 2), lipCenterY, 0);
       tableGroup.add(sRim);
     }
-    const bRim = enableShadows(new THREE.Mesh(backRimGeo, woodHMat));
+    const bRim = tagPart(new THREE.Mesh(backRimGeo, woodHMat), 'NST-TRY-02');
     bRim.position.set(0, lipCenterY, -(d / 2 - rimT / 2));
     tableGroup.add(bRim);
 
-    // Shadow reveal & Flush Solid Timber Drawer Front + Brass T-Bar Pull
+    // Shadow reveal & Flush Solid Timber Drawer Front + Internal Dovetail Box
     const shadowRecess = new THREE.Mesh(recessBoxGeo, shadowRevealMat);
     shadowRecess.position.set(0, caseMidY, d / 2 - 0.016);
     tableGroup.add(shadowRecess);
 
-    const drawerFront = enableShadows(new THREE.Mesh(drawerFrontGeo, woodHMat));
+    const drawerFront = tagPart(new THREE.Mesh(drawerFrontGeo, woodHMat), 'NST-DRW-01');
     drawerFront.position.set(0, caseMidY, d / 2 - 0.012);
     tableGroup.add(drawerFront);
+
+    for (const sx of [-1, 1]) {
+      const dSide = tagPart(new THREE.Mesh(drawerSideGeo, woodHMat), 'NST-DRW-02');
+      dSide.position.set(sx * 0.212, caseMidY - 0.004, 0.01);
+      tableGroup.add(dSide);
+    }
+
+    const dBack = tagPart(new THREE.Mesh(drawerBackGeo, woodHMat), 'NST-DRW-03');
+    dBack.position.set(0, caseMidY - 0.006, -0.163);
+    tableGroup.add(dBack);
+
+    const dBottom = tagPart(new THREE.Mesh(drawerBottomGeo, woodHMat), 'NST-DRW-04');
+    dBottom.position.set(0, caseMidY - 0.04, 0.01);
+    tableGroup.add(dBottom);
 
     const pullStem = enableShadows(new THREE.Mesh(pullStemGeo, brassMat));
     pullStem.position.set(0, caseMidY + 0.008, d / 2 + 0.005);

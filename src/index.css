@@ -10,13 +10,3 @@ html {
   scroll-behavior: smooth;
   font-family: var(--font-sans);
 }
-
-@media print {
-  .no-print {
-    display: none !important;
-  }
-  body {
-    background: #ffffff !important;
-    color: #1c1917 !important;
-  }
-}
