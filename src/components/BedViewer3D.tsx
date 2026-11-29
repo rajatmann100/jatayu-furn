@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import {
+  Archive,
   Download,
   Eye,
   Layers,
@@ -24,7 +25,7 @@ import { composeBedroomSuite, BuiltBedroomSuite } from '../three/composeBedroomS
 import { buildDimensionLinesGroup, DimensionAnchor } from '../three/dimensionLines';
 import { formatLength } from '../utils/units';
 
-export type CameraPresetId = 'hero' | 'front' | 'side' | 'top' | 'joinery' | 'bedside';
+export type CameraPresetId = 'hero' | 'storage' | 'front' | 'side' | 'top' | 'joinery' | 'bedside';
 
 interface CameraPreset {
   id: CameraPresetId;
@@ -39,6 +40,12 @@ const CAMERA_PRESETS: CameraPreset[] = [
     label: '3/4 Studio',
     position: [2.82, 1.48, 3.05],
     target: [0, 0.42, -0.05],
+  },
+  {
+    id: 'storage',
+    label: 'Storage Vault',
+    position: [2.35, 1.68, 2.55],
+    target: [0, 0.45, 0.05],
   },
   {
     id: 'front',
@@ -100,11 +107,16 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
   const labelRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const [showBedding, setShowBedding] = useState(true);
+  const [storageOpen, setStorageOpen] = useState(false);
   const [showAccessories, setShowAccessories] = useState(true);
   const [showDimensions, setShowDimensions] = useState(true);
   const [activePreset, setActivePreset] = useState<CameraPresetId>('hero');
   const [isExpanded, setIsExpanded] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+
+  const storageTargetRef = useRef(0);
+  const storageCurrentRef = useRef(0);
+  storageTargetRef.current = storageOpen ? 1 : 0;
 
   // Refs holding live Three.js objects
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -264,6 +276,17 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
         }
       }
 
+      if (suiteModelRef.current) {
+        const diff = storageTargetRef.current - storageCurrentRef.current;
+        if (Math.abs(diff) > 0.001) {
+          storageCurrentRef.current += diff * 0.08;
+          suiteModelRef.current.bed.setLiftProgress(storageCurrentRef.current);
+        } else if (storageCurrentRef.current !== storageTargetRef.current) {
+          storageCurrentRef.current = storageTargetRef.current;
+          suiteModelRef.current.bed.setLiftProgress(storageCurrentRef.current);
+        }
+      }
+
       controls.update();
       renderer.render(scene, camera);
 
@@ -353,18 +376,20 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
       finishes[activeFinish],
       showBedding,
       suiteConfig,
-      true
+      true,
+      storageCurrentRef.current
     );
     built.sideTables.accessoriesGroup.visible = showAccessories;
     scene.add(built.root);
     suiteModelRef.current = built;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeFinish, dimensionsMm, sideTableDims, finishes, suiteConfig, showBedding]);
+  }, [activeFinish, dimensionsMm, sideTableDims, finishes, suiteConfig]);
 
-  // Toggle bedding visibility without rebuilding meshes
+  // Toggle bedding & stored vault items visibility without rebuilding meshes
   useEffect(() => {
     if (suiteModelRef.current) {
       suiteModelRef.current.bed.beddingGroup.visible = showBedding;
+      suiteModelRef.current.bed.vaultContentsGroup.visible = showBedding;
     }
   }, [showBedding]);
 
@@ -386,6 +411,9 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
     const preset = CAMERA_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
     setActivePreset(presetId);
+    if (presetId === 'storage') {
+      setStorageOpen(true);
+    }
     cameraTweenRef.current.targetPos.set(...preset.position);
     cameraTweenRef.current.targetLook.set(...preset.target);
     cameraTweenRef.current.active = true;
@@ -582,6 +610,30 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
 
         {/* Floating Inspection Toggles (Top-Right inside Canvas) */}
         <div className="absolute top-3 right-3 z-10 flex flex-col items-end gap-1.5 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => {
+              setStorageOpen((prev) => {
+                const next = !prev;
+                if (next) {
+                  cameraTweenRef.current.targetPos.set(2.35, 1.68, 2.55);
+                  cameraTweenRef.current.targetLook.set(0, 0.45, 0.05);
+                  cameraTweenRef.current.active = true;
+                  setActivePreset('storage');
+                }
+                return next;
+              });
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-md transition ${
+              storageOpen
+                ? 'border-amber-900 bg-amber-900 text-[#FAF8F5]'
+                : 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5] hover:bg-[#312C28]'
+            }`}
+          >
+            <Archive className="h-3.5 w-3.5" />
+            <span>{storageOpen ? 'Close Vault' : 'Lift Storage Vault'}</span>
+          </button>
+
           {suiteConfig !== 'none' && (
             <button
               type="button"

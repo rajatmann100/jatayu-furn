@@ -337,21 +337,21 @@ export const App: React.FC = () => {
             {/* Architectural Story Callout beneath 3D Viewer */}
             <div className="mt-5 grid grid-cols-1 gap-4 rounded-2xl border border-[#E2DCD2] bg-[#FAF8F4] p-5 sm:grid-cols-3">
               <div>
-                <p className="font-mono text-[11px] text-[#78716C] uppercase">Mattress Standard</p>
+                <p className="font-mono text-[11px] text-[#78716C] uppercase">Built-In Storage</p>
                 <p className="mt-0.5 font-serif text-xl font-medium text-[#1C1917]">
-                  King 78" × 72"
+                  {d.storageVolumeLitres}L Hydraulic Vault
                 </p>
                 <p className="text-xs text-[#57534E]">
-                  {formatLength(d.mattressLengthMm, 'mm')} × {formatLength(d.mattressWidthMm, 'mm')} cavity
+                  4 dust-sealed bays · fits suitcases, razais & pillows
                 </p>
               </div>
               <div>
-                <p className="font-mono text-[11px] text-[#78716C] uppercase">Frame Footprint</p>
+                <p className="font-mono text-[11px] text-[#78716C] uppercase">Sweeper Clearance</p>
                 <p className="mt-0.5 font-serif text-xl font-medium text-[#1C1917]">
-                  {formatLength(d.overallLengthMm, unit)} × {formatLength(d.overallWidthMm, unit)}
+                  {formatLength(d.underbedClearanceMm, unit)} Open Base
                 </p>
                 <p className="text-xs text-[#57534E]">
-                  Headboard H: {formatLength(d.headboardHeightMm, unit)} · Rail: {formatLength(d.platformTopHeightMm, unit)}
+                  Jhadu, mop & robot-vacuum pass cleanly underneath
                 </p>
               </div>
               <div>
@@ -360,7 +360,7 @@ export const App: React.FC = () => {
                   100% Solid Timber
                 </p>
                 <p className="text-xs text-[#57534E]">
-                  14 hardwood slats · brass tenon pins · 480 kg load
+                  Twin 1200N gas struts · 4 removable floor panels
                 </p>
               </div>
             </div>
@@ -626,27 +626,22 @@ export const App: React.FC = () => {
               {
                 label: 'Nightstand',
                 value: `${formatLength(stDims.widthMm, unit)} × ${formatLength(stDims.depthMm, unit)}`,
-                note: `${formatLength(stDims.heightMm, unit)} tray height · 190 mm shelf datum`,
+                note: `${formatLength(stDims.heightMm, unit)} tray · ${formatLength(stDims.lowerShelfHeightMm, 'mm')} shelf datum`,
               },
               {
-                label: 'King Mattress',
-                value: `${formatLength(d.mattressLengthMm, unit)} × ${formatLength(d.mattressWidthMm, unit)}`,
-                note: 'Standard 78" × 72" King',
+                label: 'Storage Vault',
+                value: `${d.storageVolumeLitres} Litres`,
+                note: `4 bays · ${formatLength(d.storageInternalDepthMm, unit)} clear depth`,
               },
               {
-                label: 'Headboard H',
-                value: formatDualLength(d.headboardHeightMm, unit),
-                note: '6.5° reading recline',
-              },
-              {
-                label: 'Platform Rail H',
+                label: 'Platform Vault H',
                 value: formatDualLength(d.platformTopHeightMm, unit),
                 note: `${formatLength(d.sleepingSurfaceHeightMm, unit)} w/ 10" mattress`,
               },
               {
                 label: 'Floor Clearance',
                 value: formatDualLength(d.underbedClearanceMm, unit),
-                note: 'Robot-vacuum friendly',
+                note: 'Sweeper & robot-vac clear',
               },
             ].map((card) => (
               <div

@@ -104,7 +104,7 @@ export function buildIsolatedWoodenPart(
       code === 'BED-SUP-01'
         ? mm(44) / 2
         : code === 'BED-SUP-03'
-          ? mm(40) / 2
+          ? mm(42) / 2
           : mm(28) / 2;
 
     const legGeo = track(new THREE.CylinderGeometry(topR, botR, L, 32));
@@ -124,11 +124,11 @@ export function buildIsolatedWoodenPart(
     glide.position.y = 0.003;
     root.add(glide);
 
-    // Shelf stretcher mortise pocket at 190mm height on Side Table Leg
+    // Shelf stretcher mortise pocket at 110mm height on Side Table Leg
     if (code === 'NST-LEG-01') {
       const mortiseGeo = track(new THREE.BoxGeometry(0.012, 0.022, 0.012));
       const mortise = new THREE.Mesh(mortiseGeo, mortiseDarkMat);
-      mortise.position.set(topR * 0.7, 0.196, 0);
+      mortise.position.set(topR * 0.7, 0.116, 0);
       root.add(mortise);
     }
 
@@ -143,6 +143,10 @@ export function buildIsolatedWoodenPart(
       code.startsWith('BED-FRM-01') ||
       code.startsWith('BED-FRM-02') ||
       code.startsWith('BED-FRM-03') ||
+      code === 'BED-VLT-01' ||
+      code === 'BED-VLT-02' ||
+      code === 'BED-LFT-01' ||
+      code === 'BED-LFT-02' ||
       code === 'BED-HBD-03' ||
       code === 'BED-HBD-04' ||
       code === 'NST-CAS-03' ||
@@ -235,6 +239,48 @@ export function buildIsolatedWoodenPart(
         hole.position.set(t * boxX * 0.88, boxY / 2, 0);
         root.add(hole);
       }
+    }
+
+    if (code === 'BED-VLT-01') {
+      // Center cross-halving notch for the 4-quadrant transverse dividers
+      const notchGeo = track(new THREE.BoxGeometry(0.028, boxY * 0.54, boxZ + 0.003));
+      const notch = new THREE.Mesh(notchGeo, mortiseDarkMat);
+      notch.position.set(0, boxY * 0.73, 0);
+      root.add(notch);
+    }
+
+    if (code === 'BED-VLT-02' || code === 'BED-LFT-02') {
+      // End tenons into center divider / lift carrier stiles
+      const tenonLen = 0.018;
+      const tGeo = track(new RoundedBoxGeometry(tenonLen, boxY * 0.62, boxZ * 0.56, 2, 0.0015));
+      for (const sx of [-1, 1]) {
+        const tMesh = enableShadows(new THREE.Mesh(tGeo, endGrainMat));
+        tMesh.position.set(sx * (boxX / 2 + tenonLen / 2 - 0.002), boxY / 2, 0);
+        root.add(tMesh);
+      }
+    }
+
+    if (code === 'BED-VLT-03') {
+      // Recessed solid brass finger-lift ring on removable vault floor panel
+      const ringGeo = track(new THREE.RingGeometry(0.012, 0.02, 24));
+      ringGeo.rotateX(-Math.PI / 2);
+      const ring = new THREE.Mesh(ringGeo, brassMat);
+      ring.position.set(boxX * 0.34, boxY + 0.001, 0);
+      root.add(ring);
+    }
+
+    if (code === 'BED-LFT-01') {
+      // 14 slat housing pockets along top edge + brass gas-strut ball stud
+      const slatPocketGeo = track(new THREE.BoxGeometry(0.072, 0.016, boxZ * 0.6));
+      for (let i = 0; i < 14; i++) {
+        const frac = i / 13 - 0.5;
+        const p = new THREE.Mesh(slatPocketGeo, mortiseDarkMat);
+        p.position.set(frac * (boxX - 0.16), boxY - 0.007, 0);
+        root.add(p);
+      }
+      const stud = new THREE.Mesh(new THREE.SphereGeometry(0.009, 14, 14), brassMat);
+      stud.position.set(-boxX * 0.18, boxY * 0.45, boxZ / 2 + 0.008);
+      root.add(stud);
     }
 
     if (code === 'NST-CAS-04') {
@@ -349,7 +395,11 @@ export function buildAssemblyXRayScene(
   let fov = 34;
 
   if (part.appliesTo === 'bed') {
-    const bed = buildKingBedModel(bedDims, variant, false);
+    const showLiftedVault =
+      part.subAssembly === 'bed_storage' ||
+      part.partCode === 'BED-SUP-04' ||
+      part.partCode === 'BED-FRM-04';
+    const bed = buildKingBedModel(bedDims, variant, false, showLiftedVault ? 0.88 : 0);
     disposables.push({ dispose: () => bed.dispose() });
     root.add(bed.root);
 
@@ -358,6 +408,10 @@ export function buildAssemblyXRayScene(
       camPos = new THREE.Vector3(1.55, 1.28, 1.15);
       lookAt = new THREE.Vector3(0, 0.56, -0.82);
       fov = 34;
+    } else if (showLiftedVault) {
+      camPos = new THREE.Vector3(2.38, 1.56, 2.58);
+      lookAt = new THREE.Vector3(0, 0.48, 0.04);
+      fov = 36;
     } else {
       camPos = new THREE.Vector3(2.25, 1.58, 2.52);
       lookAt = new THREE.Vector3(0, 0.34, -0.05);

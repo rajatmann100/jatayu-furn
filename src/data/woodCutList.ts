@@ -3,7 +3,7 @@ import { WoodenPartSpec } from '../types/bom';
 
 /**
  * Generates the exact millimeter-accurate wooden parts Bill of Materials (Cut List)
- * directly from the parametric King Bed and Companion Side Table specifications.
+ * directly from the parametric Garud Hydraulic Storage King Bed and Companion Side Table specs.
  * Every wooden mesh built in `buildKingBed.ts` and `buildSideTable.ts` is represented here.
  */
 export function generateWoodenCutList(
@@ -14,27 +14,31 @@ export function generateWoodenCutList(
   const legGlideMm = 6;
   const cornerLegLen = Math.round(
     bedDims.underbedClearanceMm + bedDims.railHeightMm * 0.65 - legGlideMm
-  ); // 288 mm
-  const spineYCenter = bedDims.slatTopHeightMm - bedDims.slatThicknessMm - 45 / 2;
-  const centerLegLen = Math.round(spineYCenter - 45 / 2 - legGlideMm); // 234 mm
-  const hbStileLen = bedDims.headboardHeightMm - bedDims.underbedClearanceMm; // 850 mm
-  const hbCrownLen = bedDims.overallWidthMm + 24 * 2; // 1988 mm (24mm winged overhang each side)
-  const hbBattenLen = hbStileLen - 76 - 180; // 594 mm
+  ); // 280 mm
+  const centerLegLen = Math.max(80, bedDims.underbedClearanceMm - legGlideMm); // 104 mm
+  const vaultDividerH = bedDims.railHeightMm - 75; // 195 mm
+  const crossDividerLen = Math.round((bedDims.cavityWidthMm - 28) / 2); // 904 mm
+  const floorPanelLen = Math.round((bedDims.cavityLengthMm - 26) / 2 - 6); // 975 mm
+  const floorPanelWid = Math.round((bedDims.cavityWidthMm - 28) / 2 - 8); // 896 mm
 
-  const tableLegLen = tableDims.heightMm - 18 - 5; // 512 mm
+  const hbStileLen = bedDims.headboardHeightMm - bedDims.underbedClearanceMm; // 950 mm
+  const hbCrownLen = bedDims.overallWidthMm + 24 * 2; // 1988 mm (24mm winged overhang each side)
+  const hbBattenLen = hbStileLen - 76 - 180; // 694 mm
+
+  const tableLegLen = tableDims.heightMm - 18 - 5; // 537 mm
   const tableStretcherLen = tableDims.depthMm - 28 * 2; // 364 mm
   const tableShelfSlatLen = tableDims.widthMm - 28 * 2 - 10; // 434 mm
   const tableCaseInnerH = tableDims.drawerCaseHeightMm - Math.round(20 * 1.9); // 110 mm
 
   return [
     // =========================================================================
-    // SUB-ASSEMBLY 1: KING BED PERIMETER PLATFORM FRAME
+    // SUB-ASSEMBLY 1: KING BED DEEP VAULT PERIMETER FRAME
     // =========================================================================
     {
       partCode: 'BED-FRM-01',
-      name: 'Perimeter Left & Right Side Rails',
+      name: 'Vault Left & Right Side Rails',
       subAssembly: 'bed_frame',
-      subAssemblyLabel: 'King Bed · Perimeter Frame',
+      subAssemblyLabel: 'King Bed · Vault Perimeter',
       appliesTo: 'bed',
       qtyPerUnit: 2,
       lengthMm: sideRailLen,
@@ -42,14 +46,14 @@ export function generateWoodenCutList(
       thicknessMm: bedDims.railThicknessMm,
       grainDirection: 'Horizontal Long-Grain',
       joineryOperations:
-        'Mitered corner shoulders, concealed steel bed-bolt housings, R5 chamfered arris',
+        'Mitered corner shoulders, 1200N gas-strut pivot plates, R5 chamfered arris',
       assemblyStep: 2,
     },
     {
       partCode: 'BED-FRM-02',
-      name: 'Front Foot Rail',
+      name: 'Vault Front Foot Rail',
       subAssembly: 'bed_frame',
-      subAssemblyLabel: 'King Bed · Perimeter Frame',
+      subAssemblyLabel: 'King Bed · Vault Perimeter',
       appliesTo: 'bed',
       qtyPerUnit: 1,
       lengthMm: bedDims.overallWidthMm,
@@ -62,9 +66,9 @@ export function generateWoodenCutList(
     },
     {
       partCode: 'BED-FRM-03',
-      name: 'Rear Structural Cross-Rail',
+      name: 'Vault Rear Structural Cross-Rail',
       subAssembly: 'bed_frame',
-      subAssemblyLabel: 'King Bed · Perimeter Frame',
+      subAssemblyLabel: 'King Bed · Vault Perimeter',
       appliesTo: 'bed',
       qtyPerUnit: 1,
       lengthMm: bedDims.overallWidthMm,
@@ -72,33 +76,113 @@ export function generateWoodenCutList(
       thicknessMm: bedDims.railThicknessMm,
       grainDirection: 'Horizontal Long-Grain',
       joineryOperations:
-        'M8 threaded insert bores for headboard uprights + central spine beam housing',
+        'M8 headboard upright inserts + hydraulic rear hinge mounts + center divider housing',
       assemblyStep: 1,
     },
     {
       partCode: 'BED-FRM-04',
-      name: 'Inner Slat Ledger Cleats',
+      name: 'Vault Lower Floor Bearers',
       subAssembly: 'bed_frame',
-      subAssemblyLabel: 'King Bed · Perimeter Frame',
+      subAssemblyLabel: 'King Bed · Vault Perimeter',
       appliesTo: 'bed',
       qtyPerUnit: 2,
       lengthMm: bedDims.cavityLengthMm - 40,
-      widthMm: 26,
-      thicknessMm: 26,
+      widthMm: 28,
+      thicknessMm: 28,
       grainDirection: 'Horizontal Long-Grain',
       joineryOperations:
-        'Countersunk screw & glue-block bores along side rails + top EPDM felt seat',
+        'Countersunk screw & glue-block bores along lower inside of vault side rails',
       assemblyStep: 2,
     },
 
     // =========================================================================
-    // SUB-ASSEMBLY 2: KING BED LEGS, SPINE & 14-SLAT DECK
+    // SUB-ASSEMBLY 2: HYDRAULIC STORAGE VAULT & LIFT CARRIER
+    // =========================================================================
+    {
+      partCode: 'BED-VLT-01',
+      name: 'Vault Center Longitudinal Divider',
+      subAssembly: 'bed_storage',
+      subAssemblyLabel: 'King Bed · Hydraulic Storage Vault',
+      appliesTo: 'bed',
+      qtyPerUnit: 1,
+      lengthMm: bedDims.cavityLengthMm,
+      widthMm: vaultDividerH,
+      thicknessMm: 28,
+      grainDirection: 'Horizontal Long-Grain',
+      joineryOperations:
+        'Center halving joint for cross-dividers + lower floor rabbet + EPDM top cushion strip',
+      assemblyStep: 3,
+    },
+    {
+      partCode: 'BED-VLT-02',
+      name: 'Vault Transverse Cross-Dividers',
+      subAssembly: 'bed_storage',
+      subAssemblyLabel: 'King Bed · Hydraulic Storage Vault',
+      appliesTo: 'bed',
+      qtyPerUnit: 2,
+      lengthMm: crossDividerLen,
+      widthMm: vaultDividerH,
+      thicknessMm: 26,
+      grainDirection: 'Horizontal Long-Grain',
+      joineryOperations:
+        'Stopped dado joinery forming 4 dust-sealed luggage & razai compartments',
+      assemblyStep: 3,
+    },
+    {
+      partCode: 'BED-VLT-03',
+      name: 'Removable Vault Floor Panels',
+      subAssembly: 'bed_storage',
+      subAssemblyLabel: 'King Bed · Hydraulic Storage Vault',
+      appliesTo: 'bed',
+      qtyPerUnit: 4,
+      lengthMm: floorPanelLen,
+      widthMm: floorPanelWid,
+      thicknessMm: 16,
+      profileNote: 'Ø32 mm brass finger-lift ring',
+      grainDirection: 'Horizontal Long-Grain',
+      joineryOperations:
+        'Edge-glued T&G solid hardwood panels; lifts out for deep floor access',
+      assemblyStep: 3,
+    },
+    {
+      partCode: 'BED-LFT-01',
+      name: 'Hydraulic Lift Carrier Side Stiles',
+      subAssembly: 'bed_storage',
+      subAssemblyLabel: 'King Bed · Hydraulic Storage Vault',
+      appliesTo: 'bed',
+      qtyPerUnit: 2,
+      lengthMm: bedDims.cavityLengthMm - 20,
+      widthMm: 54,
+      thicknessMm: 32,
+      grainDirection: 'Quarter/Rift-Sawn',
+      joineryOperations:
+        '14 slat housing pockets + M8 gas-strut ball-stud plates + rear pivot hinge',
+      assemblyStep: 4,
+    },
+    {
+      partCode: 'BED-LFT-02',
+      name: 'Hydraulic Lift Carrier Cross-Rails',
+      subAssembly: 'bed_storage',
+      subAssemblyLabel: 'King Bed · Hydraulic Storage Vault',
+      appliesTo: 'bed',
+      qtyPerUnit: 2,
+      lengthMm: bedDims.cavityWidthMm - 20,
+      widthMm: 54,
+      thicknessMm: 32,
+      grainDirection: 'Quarter/Rift-Sawn',
+      joineryOperations:
+        'Corner Bridle tenons into carrier stiles + saddle-leather lift pull strap slot',
+      assemblyStep: 4,
+    },
+
+    // =========================================================================
+    // SUB-ASSEMBLY 3: SWEEPER-CLEARANCE LEGS & 14 DECK SLATS
     // =========================================================================
     {
       partCode: 'BED-SUP-01',
-      name: 'Tapered Inset Corner Legs',
+      name: 'Tapered Corner Vault Legs',
       subAssembly: 'bed_support',
-      subAssemblyLabel: 'King Bed · Legs, Spine & Slat Deck',
+      subAssemblyLabel: 'King Bed · Legs & 14-Slat Deck',
       appliesTo: 'bed',
       qtyPerUnit: 4,
       lengthMm: cornerLegLen,
@@ -107,58 +191,43 @@ export function generateWoodenCutList(
       profileNote: `Lathe tapered Ø${bedDims.legTopWidthMm} → Ø${bedDims.legBottomWidthMm} mm`,
       grainDirection: 'Vertical Straight-Grain',
       joineryOperations:
-        'CNC lathe taper from 75×75 blank, top M10 hanger stud, bottom Ø42 mm brass glide recess',
+        '110 mm sweeper/robot-vac floor clearance + top M10 hanger stud + brass glide',
       assemblyStep: 1,
     },
     {
-      partCode: 'BED-SUP-02',
-      name: 'Central Longitudinal Spine Beam',
-      subAssembly: 'bed_support',
-      subAssemblyLabel: 'King Bed · Legs, Spine & Slat Deck',
-      appliesTo: 'bed',
-      qtyPerUnit: 1,
-      lengthMm: bedDims.cavityLengthMm,
-      widthMm: 65,
-      thicknessMm: 45,
-      grainDirection: 'Quarter/Rift-Sawn',
-      joineryOperations:
-        'End dovetail tenons into front/rear cross-rails + 2 underside M8 support leg inserts',
-      assemblyStep: 3,
-    },
-    {
       partCode: 'BED-SUP-03',
-      name: 'Center Spine Leveling Legs',
+      name: 'Center Vault Leveling Legs',
       subAssembly: 'bed_support',
-      subAssemblyLabel: 'King Bed · Legs, Spine & Slat Deck',
+      subAssemblyLabel: 'King Bed · Legs & 14-Slat Deck',
       appliesTo: 'bed',
       qtyPerUnit: 2,
       lengthMm: centerLegLen,
-      widthMm: 48,
-      thicknessMm: 48,
-      profileNote: 'Lathe tapered Ø48 → Ø40 mm',
+      widthMm: 52,
+      thicknessMm: 52,
+      profileNote: 'Lathe tapered Ø52 → Ø42 mm',
       grainDirection: 'Vertical Straight-Grain',
       joineryOperations:
-        'Turned cylinder taper + top M8 mounting stud + bottom adjustable brass leveler thread',
+        'Supports 160 kg vault payload beneath center divider + adjustable brass leveler',
       assemblyStep: 3,
     },
     {
       partCode: 'BED-SUP-04',
-      name: 'Breathable Hardwood Deck Slats',
+      name: 'Breathable Lift-Deck Hardwood Slats',
       subAssembly: 'bed_support',
-      subAssemblyLabel: 'King Bed · Legs, Spine & Slat Deck',
+      subAssemblyLabel: 'King Bed · Legs & 14-Slat Deck',
       appliesTo: 'bed',
       qtyPerUnit: bedDims.slatCount, // 14 pcs
-      lengthMm: bedDims.cavityWidthMm - 8,
+      lengthMm: bedDims.cavityWidthMm - 20,
       widthMm: bedDims.slatWidthMm,
       thicknessMm: bedDims.slatThicknessMm,
       grainDirection: 'Quarter/Rift-Sawn',
       joineryOperations:
-        'S4S planed, R3 eased top/bottom edges, end locator dowel bores (72 mm spacing)',
+        'Captive dowel-pinned into hydraulic lift carrier so slats lift cleanly at 36°',
       assemblyStep: 4,
     },
 
     // =========================================================================
-    // SUB-ASSEMBLY 3: WINGED "GARUD" RECLINED HEADBOARD
+    // SUB-ASSEMBLY 4: WINGED "GARUD" RECLINED HEADBOARD
     // =========================================================================
     {
       partCode: 'BED-HBD-01',
@@ -236,7 +305,7 @@ export function generateWoodenCutList(
     },
 
     // =========================================================================
-    // SUB-ASSEMBLY 4: COMPANION GARUD BEDSIDE TABLE (SCALED BY 0 / 1 / 2)
+    // SUB-ASSEMBLY 5: COMPANION GARUD BEDSIDE TABLE (SCALED BY 0 / 1 / 2)
     // =========================================================================
     {
       partCode: 'NST-CAS-01',
@@ -392,12 +461,12 @@ export function generateWoodenCutList(
       profileNote: `Lathe tapered Ø${tableDims.legTopWidthMm} → Ø${tableDims.legBottomWidthMm} mm`,
       grainDirection: 'Vertical Straight-Grain',
       joineryOperations:
-        'Turned from 50×50 blank, mortised at 190 mm datum for shelf stretchers + brass glide foot',
+        'Turned from 50×50 blank, mortised at 110 mm datum for shelf stretchers + brass glide foot',
       assemblyStep: 5,
     },
     {
       partCode: 'NST-SHF-01',
-      name: 'Lower Shelf Side Stretchers (190 mm Datum)',
+      name: 'Lower Shelf Side Stretchers (110 mm Datum)',
       subAssembly: 'side_table',
       subAssemblyLabel: 'Companion · Garud Side Table',
       appliesTo: 'side_table',
@@ -406,7 +475,7 @@ export function generateWoodenCutList(
       widthMm: 24,
       thicknessMm: 20,
       grainDirection: 'Horizontal Long-Grain',
-      joineryOperations: 'Round-shoulder tenons into tapered legs at exact 190 mm bed rail datum',
+      joineryOperations: 'Round-shoulder tenons into tapered legs at exact 110 mm bed clearance datum',
       assemblyStep: 5,
     },
     {

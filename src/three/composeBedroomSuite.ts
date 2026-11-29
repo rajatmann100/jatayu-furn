@@ -21,12 +21,13 @@ export function composeBedroomSuite(
   variant: FinishVariant,
   showBedding: boolean,
   suiteConfig: SideTableConfig,
-  showAccessories: boolean
+  showAccessories: boolean,
+  initialLiftProgress = 0
 ): BuiltBedroomSuite {
   const root = new THREE.Group();
   root.name = 'JatayuGarudKingBedroomSuite';
 
-  const bed = buildKingBedModel(bedDims, variant, showBedding);
+  const bed = buildKingBedModel(bedDims, variant, showBedding, initialLiftProgress);
   const sideTables = buildSideTablesSuite(
     bedDims,
     tableDims,

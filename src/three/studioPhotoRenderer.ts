@@ -10,6 +10,7 @@ interface RenderShotSpec {
   filename: string;
   finish: FinishId;
   showBedding: boolean;
+  liftProgress?: number;
   suiteConfig: SideTableConfig;
   showAccessories: boolean;
   fov: number;
@@ -71,13 +72,14 @@ const STUDIO_SHOTS: RenderShotSpec[] = (['light', 'dark'] as FinishId[]).flatMap
   {
     filename: `king-bed-structure-${finish}.png`,
     finish,
-    showBedding: false,
+    showBedding: true,
+    liftProgress: 1,
     suiteConfig: 'pair',
-    showAccessories: false,
+    showAccessories: true,
     fov: 36,
-    cameraPos: [2.35, 1.72, 2.62],
-    lookAt: [0, 0.36, -0.1],
-    sunPos: [3.2, 4.6, 2.5],
+    cameraPos: [2.52, 1.48, 2.78],
+    lookAt: [-0.04, 0.52, 0.02],
+    sunPos: [3.2, 4.6, 2.6],
     shadowSpan: 3.6,
   },
 ]);
@@ -226,7 +228,8 @@ export async function generateAllStudioRenders(
       KING_BED_SPEC.finishes[shot.finish],
       shot.showBedding,
       shot.suiteConfig,
-      shot.showAccessories
+      shot.showAccessories,
+      shot.liftProgress ?? 0
     );
     scene.add(suite.root);
 

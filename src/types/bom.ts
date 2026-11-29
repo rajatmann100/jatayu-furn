@@ -7,6 +7,7 @@ export type ProductionStage =
 
 export type SubAssemblyId =
   | 'bed_frame'
+  | 'bed_storage'
   | 'bed_support'
   | 'bed_headboard'
   | 'side_table';

@@ -5,19 +5,19 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
   editionNumber: 'Edition 01',
   collectionName: 'Prithvi Architectural Series',
   name: 'The Garud King Bed',
-  subtitle: 'Solid Hardwood Cantilever Platform Bed + Matched Garud Bedside Tables',
+  subtitle: 'Solid Hardwood Hydraulic Storage Bed + Matched Garud Bedside Tables',
   category: 'Bedroom Architecture',
   summary:
-    'Proportionally poised solid-timber King platform bed paired with matched Garud Bedside Tables—engineered to share a continuous 190 mm floor clearance datum, brass-pinned joinery, and mattress-level reach.',
+    'Solid-timber King bed with a 760L 4-bay hydraulic lift-up storage vault and 110 mm sweeper/robot-vac floor clearance—paired with matched Garud Bedside Tables sharing the exact same shadow datum.',
   story:
-    'Named after Jatayu’s poised wingspan, the Garud King Suite balances visual weightlessness with heirloom structural mass. Flanking Garud Bedside Tables align their lower slatted shelf to the exact 190 mm under-rail datum of the bed while positioning a recessed tray top at 535 mm—just below a 10" mattress crown for effortless nighttime reach.',
+    'Named after Jatayu’s poised wingspan, the Garud King Suite conceals a dust-sealed 760-litre 4-quadrant solid-wood storage vault—sized for winter razais, spare pillows, and travel luggage—while floating 110 mm off the floor so brooms, mops, and robot vacuums pass cleanly underneath.',
   dimensionsMm: {
     overallLengthMm: 2158,
     overallWidthMm: 1940,
-    headboardHeightMm: 1040,
-    platformTopHeightMm: 350,
-    underbedClearanceMm: 190,
-    railHeightMm: 160,
+    headboardHeightMm: 1060,
+    platformTopHeightMm: 380,
+    underbedClearanceMm: 110, // 4.3" clear floor height for jhadu, mop & robot vacuums
+    railHeightMm: 270, // Deep solid-wood storage vault perimeter
     railThicknessMm: 52,
     headboardDepthMm: 118,
     headboardReclineDeg: 6.5,
@@ -27,8 +27,8 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
     mattressRecessDepthMm: 45,
     cavityLengthMm: 1988,
     cavityWidthMm: 1836,
-    slatTopHeightMm: 305,
-    sleepingSurfaceHeightMm: 559, // 22.0" ergonomic sit/stand height
+    slatTopHeightMm: 335,
+    sleepingSurfaceHeightMm: 589, // 23.2" ergonomic luxury sit/stand height
     slatCount: 14,
     slatWidthMm: 72,
     slatThicknessMm: 20,
@@ -36,19 +36,22 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
     legInsetMm: 42,
     legTopWidthMm: 68,
     legBottomWidthMm: 44,
+    storageInternalDepthMm: 210, // 8.3" clear height above solid T&G floor boards
+    storageVolumeLitres: 760, // 4 organized dust-sealed compartments
+    hydraulicLiftAngleDeg: 36, // Twin 1200N gas-strut assisted lift
   },
   companionSideTable: {
     name: 'The Garud Bedside Table',
     subtitle: 'Matched Companion Nightstand with Gallery Tray Top, Dovetail Drawer & Slatted Shelf',
     summary:
-      'Proportioned specifically for the Garud King Bed: its 535 mm tray surface sits comfortably level with a 10" mattress while its 190 mm slatted shelf continues the bed’s floating horizontal shadow line.',
+      'Proportioned specifically for the Garud Storage Bed: its 560 mm tray surface sits level with a 10" mattress while its 110 mm slatted shelf continues the bed’s sweeper-friendly floating shadow line.',
     dimensionsMm: {
       widthMm: 500, // 19.7"
       depthMm: 420, // 16.5"
-      heightMm: 535, // 21.1" (ergonomically paired with 559mm / 22.0" mattress top)
+      heightMm: 560, // 22.0" (ergonomically paired with 589mm / 23.2" mattress top)
       trayLipHeightMm: 12,
       drawerCaseHeightMm: 148,
-      lowerShelfHeightMm: 190, // Exact 190mm datum match with bed underbedClearanceMm!
+      lowerShelfHeightMm: 110, // Exact 110mm datum match with bed underbedClearanceMm!
       legTopWidthMm: 44,
       legBottomWidthMm: 28,
       bedsideGapMm: 85, // 3.3" breathing gap for duvet drape & sheet tuck
@@ -64,8 +67,8 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
     specs: [
       {
         label: 'Datum Alignment',
-        value: '535 mm (21.1") tray height · 190 mm (7.5") lower shelf datum',
-        detail: 'Matches the King Bed’s under-rail clearance and 22.0" mattress crown',
+        value: '560 mm (22.0") tray height · 110 mm (4.3") lower shelf datum',
+        detail: 'Matches the King Bed’s 110 mm under-vault clearance and 23.2" mattress crown',
       },
       {
         label: 'Drawer Joinery',
@@ -145,7 +148,7 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
       id: 'render-sidetable',
       angleKey: 'sidetable',
       title: 'Companion Garud Bedside Table & Datum Alignment',
-      caption: '535 mm recessed gallery tray top, flush dovetail drawer with brass pull, and 190 mm slatted shelf aligned to the bed rail.',
+      caption: '560 mm recessed gallery tray top, flush dovetail drawer with brass pull, and 110 mm slatted shelf aligned to the bed’s sweeper clearance.',
       cameraSpec: '65mm Companion Detail · Warm Lamp Glow',
       srcByFinish: {
         light: '/renders/king-bed-sidetable-light.png',
@@ -166,8 +169,8 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
     {
       id: 'render-profile',
       angleKey: 'profile',
-      title: 'Low Elevation & Continuous 190 mm Shadow Line',
-      caption: '190 mm (7.5") under-bed clearance continuing cleanly across the bedside table’s lower slatted shelf.',
+      title: 'Floating Vault Profile & 110 mm Sweeper Clearance',
+      caption: '270 mm solid-timber storage vault floating 110 mm (4.3") above the floor so mops and robot vacuums pass cleanly under.',
       cameraSpec: '70mm Side Elevation · Soft Rim Light',
       srcByFinish: {
         light: '/renders/king-bed-profile-light.png',
@@ -177,9 +180,9 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
     {
       id: 'render-structure',
       angleKey: 'structure',
-      title: 'Internal 14-Slat Deck, Spine & Companion Joinery',
-      caption: 'Exposed structural engineering: 14 solid hardwood slats, central spine beam, and matched solid-wood nightstands.',
-      cameraSpec: '35mm Structural Isometric · Workshop Light',
+      title: 'Hydraulic Lift-Up 760L 4-Bay Storage Vault',
+      caption: 'Twin 1200N gas struts lift the 14-slat hardwood deck effortlessly—without touching the side tables—to reveal 4 dust-sealed compartments.',
+      cameraSpec: '35mm Open Vault Isometric · Workshop Light',
       srcByFinish: {
         light: '/renders/king-bed-structure-light.png',
         dark: '/renders/king-bed-structure-dark.png',
@@ -189,24 +192,24 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
   engineeringSpecs: {
     structure: [
       {
-        label: 'Primary Joinery',
-        value: 'Mortise-and-tenon headboard with concealed heavy-gauge steel rail cleats',
-        detail: 'Zero-creak EPDM acoustic isolation pads at all metal-to-timber contact points',
+        label: 'Hydraulic Storage Vault',
+        value: '760-Litre 4-quadrant dust-sealed solid hardwood vault (210 mm internal depth)',
+        detail: 'Twin 1200N soft-assist gas struts lift mattress & slats at 36°—zero side-table interference',
       },
       {
-        label: 'Slat Deck System',
-        value: '14 × solid hardwood slats (72 × 20 mm) on sound-dampening felt ledger',
-        detail: '72 mm (2.8") spacing supports latex, hybrid, memory foam & pocket-spring warranties',
+        label: 'Sweeper & Robot-Vac Clearance',
+        value: '110 mm (4.3") clear open floor height + 4 removable solid-wood floor panels',
+        detail: 'Allows daily jhadu/mopping & robot vacuums underneath without sacrificing storage capacity',
       },
       {
-        label: 'Center Spine Support',
-        value: 'Full-length 65 × 45 mm hardwood spine + 2 adjustable floor leveling feet',
-        detail: 'Eliminates mid-span deflection on uneven stone or timber floors',
+        label: 'Hinged 14-Slat Lift Deck',
+        value: '14 × solid hardwood slats (72 × 20 mm) mortised into rigid timber lift carrier',
+        detail: 'Breathable 72 mm spacing prevents mattress moisture buildup above the storage vault',
       },
       {
         label: 'Static Load Rating',
-        value: '480 kg (1,058 lbs) distributed load capacity',
-        detail: 'Engineered to commercial hospitality durability standards',
+        value: '520 kg (1,146 lbs) sleeping + 160 kg internal vault load capacity',
+        detail: 'Cruciform (+) solid-wood vault dividers + 2 center floor leveling legs prevent sag',
       },
     ],
     materialsAndCraft: [
@@ -239,8 +242,8 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
       },
       {
         label: 'Bedside Reach Ergonomics',
-        value: '535 mm (21.1") side table height vs 559 mm (22.0") mattress crown',
-        detail: '85 mm (3.3") duvet clearance gap prevents bunched bedding while keeping lamp switches in easy reach',
+        value: '560 mm (22.0") side table height vs 589 mm (23.2") mattress crown',
+        detail: '85 mm (3.3") duvet clearance gap prevents bunched bedding while keeping hydraulic lift completely clear',
       },
       {
         label: 'Recommended Mattress',
@@ -266,12 +269,12 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
       },
       {
         label: 'Net Timber Mass',
-        value: 'Bed: 84–91 kg · Side Table: 16–18 kg each',
-        detail: 'Substantial solid-timber mass prevents furniture shift on stone or wood floors',
+        value: 'Storage Bed: 116–128 kg · Side Table: 16–18 kg each',
+        detail: 'Substantial solid-timber mass prevents shift when lifting the hydraulic vault deck',
       },
       {
-        label: 'Structural Warranty',
-        value: '10-Year Structural Joinery, Timber & Drawer Runner Warranty',
+        label: 'Structural & Hydraulic Warranty',
+        value: '10-Year Timber Joinery + 5-Year 1200N Gas-Strut Warranty',
         detail: 'Includes complimentary 1-year hardwax oil care kit',
       },
     ],

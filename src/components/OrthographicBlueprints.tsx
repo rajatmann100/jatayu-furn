@@ -97,10 +97,11 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
           {/* Inner Mattress Cavity */}
           <rect x="57" y="74" width="206" height="227" fill="#F5F2EC" stroke="#1C1917" strokeWidth="1.1" />
 
-          {/* Longitudinal Center Spine */}
-          <rect x="156" y="74" width="8" height="227" fill="#DFD6C8" stroke="#1C1917" strokeWidth="0.9" />
+          {/* Longitudinal & Transverse Cruciform (+) Storage Vault Dividers */}
+          <rect x="157" y="74" width="6" height="227" fill="#DFD6C8" stroke="#1C1917" strokeWidth="0.9" />
+          <rect x="57" y="184.5" width="206" height="6" fill="#DFD6C8" stroke="#1C1917" strokeWidth="0.9" />
 
-          {/* 14 Hardwood Slats */}
+          {/* 14 Hardwood Slats (semi-transparent to reveal 4 storage bays beneath) */}
           {Array.from({ length: dims.slatCount }).map((_, idx) => {
             const sy = 80 + idx * 15.6;
             return (
@@ -112,16 +113,17 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
                 height="8"
                 rx="1"
                 fill="#EAE3D7"
+                fillOpacity="0.65"
                 stroke="#44403C"
-                strokeWidth="0.65"
+                strokeWidth="0.6"
               />
             );
           })}
 
-          {/* Inner Mattress Cavity Callout */}
-          <rect x="92" y="168" width="136" height="38" rx="4" fill="#FAF8F4" stroke="#1C1917" strokeWidth="0.9" />
+          {/* Inner Mattress & 760L Vault Callout */}
+          <rect x="86" y="168" width="148" height="38" rx="4" fill="#FAF8F4" stroke="#1C1917" strokeWidth="0.9" />
           <text x="160" y="184" textAnchor="middle" className="fill-[#1C1917] font-mono text-[9.5px] font-medium">
-            King Cavity
+            {dims.storageVolumeLitres}L · 4-Bay Vault
           </text>
           <text x="160" y="198" textAnchor="middle" className="fill-[#57534E] font-mono text-[9.5px]">
             {f(dims.mattressLengthMm)} × {f(dims.mattressWidthMm)}
@@ -143,7 +145,7 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
         </svg>
 
         <p className="mt-3 border-t border-[#E8E2D8] pt-3 font-mono text-[11px] text-[#57534E]">
-          14 × solid slats ({f(dims.slatWidthMm)} wide) · {f(dims.slatGapMm)} breathable gap · central spine beam
+          4 dust-sealed compartments · 4 removable floor boards · 14-slat hydraulic lift deck
         </p>
       </div>
 
@@ -155,11 +157,11 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
               Drawing 02 · Side Elevation
             </span>
             <h4 className="font-serif text-xl font-medium text-[#1C1917]">
-              Ergonomic Recline & Heights
+              Hydraulic Vault & 110 mm Clearance
             </h4>
           </div>
           <span className="rounded-md bg-[#EFEBE3] px-2 py-0.5 font-mono text-[11px] text-[#57534E]">
-            6.5° Recline
+            36° Gas Lift
           </span>
         </div>
 
@@ -171,16 +173,37 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
           {/* Floor Baseline */}
           <line x1="28" y1="224" x2="336" y2="224" stroke="#1C1917" strokeWidth="1.4" />
 
+          {/* Dashed 36-deg Hydraulic Lift Trajectory */}
+          <line
+            x1="92"
+            y1="170"
+            x2="262"
+            y2="78"
+            stroke="#8C623E"
+            strokeWidth="1.2"
+            strokeDasharray="4 3"
+          />
+          <path
+            d="M 286 168 A 185 185 0 0 0 258 84"
+            fill="none"
+            stroke="#8C623E"
+            strokeWidth="0.9"
+            strokeDasharray="2 2"
+          />
+          <text x="220" y="92" className="fill-[#8C623E] font-mono text-[8.5px] font-medium">
+            36° Hydraulic Lift
+          </text>
+
           {/* Reclined Headboard Post (6.5 deg tilt) */}
           <polygon
-            points="66,202 52,72 64,72 78,202"
+            points="66,210 52,72 64,72 78,210"
             fill="#E7E0D5"
             stroke="#1C1917"
             strokeWidth="1.4"
           />
           {/* Upholstered Headboard Cushion Profile */}
           <polygon
-            points="77,182 66,86 78,85 89,180"
+            points="77,172 66,86 78,85 89,170"
             fill="#F3EFE8"
             stroke="#1C1917"
             strokeWidth="1.1"
@@ -189,7 +212,7 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
           {/* Dashed Mattress Profile (10" recommended) */}
           <rect
             x="84"
-            y="148"
+            y="142"
             width="214"
             height="34"
             rx="5"
@@ -198,26 +221,29 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
             strokeWidth="1.1"
             strokeDasharray="4 3"
           />
-          <text x="191" y="167" textAnchor="middle" className="fill-[#57534E] font-mono text-[9.5px]">
+          <text x="191" y="161" textAnchor="middle" className="fill-[#57534E] font-mono text-[9.5px]">
             10" Mattress → {f(dims.sleepingSurfaceHeightMm)} Sleep H
           </text>
 
-          {/* Horizontal Solid Wood Side Rail */}
+          {/* Deep Solid Wood Storage Vault Side Rail */}
           <rect
             x="66"
-            y="176"
+            y="170"
             width="238"
-            height="22"
+            height="38"
             rx="2"
             fill="#E7E0D5"
             stroke="#1C1917"
             strokeWidth="1.5"
           />
+          <text x="185" y="193" textAnchor="middle" className="fill-[#44403C] font-mono text-[8.5px]">
+            {f(dims.storageInternalDepthMm)} Deep Vault ({dims.storageVolumeLitres}L)
+          </text>
 
-          {/* Inset Tapered Legs (Rear, Center Leveler, Front) */}
-          <polygon points="76,198 86,198 84,224 78,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
-          <polygon points="182,198 188,198 187,224 183,224" fill="#EFEBE3" stroke="#57534E" strokeWidth="1" />
-          <polygon points="284,198 294,198 292,224 286,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
+          {/* Sweeper-Clearance Tapered Legs (Rear, Center Leveler, Front) */}
+          <polygon points="76,208 86,208 84,224 78,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
+          <polygon points="182,208 188,208 187,224 183,224" fill="#EFEBE3" stroke="#57534E" strokeWidth="1" />
+          <polygon points="284,208 294,208 292,224 286,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
 
           {/* Headboard Height Dimension (Left) */}
           <line x1="34" y1="72" x2="34" y2="224" stroke="#78716C" strokeWidth="1" />

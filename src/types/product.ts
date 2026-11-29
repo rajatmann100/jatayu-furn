@@ -79,6 +79,9 @@ export interface BedDimensionsMm {
   legInsetMm: number;
   legTopWidthMm: number;
   legBottomWidthMm: number;
+  storageInternalDepthMm: number;
+  storageVolumeLitres: number;
+  hydraulicLiftAngleDeg: number;
 }
 
 export interface SpecItem {

@@ -487,7 +487,8 @@ export const ProductionPartsTracker: React.FC<ProductionPartsTrackerProps> = ({
           {(
             [
               { id: 'all', label: `All (${summary.uniqueSkus})` },
-              { id: 'bed_frame', label: 'Bed Rails' },
+              { id: 'bed_frame', label: 'Vault Rails' },
+              { id: 'bed_storage', label: 'Storage & Lift' },
               { id: 'bed_support', label: 'Legs & Slats' },
               { id: 'bed_headboard', label: 'Headboard' },
               ...(sideTableConfig !== 'none'
