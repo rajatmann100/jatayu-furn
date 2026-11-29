@@ -89,6 +89,7 @@ interface BedViewer3DProps {
   onSuiteConfigChange: (config: SideTableConfig) => void;
   unit: MeasurementUnit;
   onUnitChange: (unit: MeasurementUnit) => void;
+  initialPreset?: CameraPresetId;
 }
 
 export const BedViewer3D: React.FC<BedViewer3DProps> = ({
@@ -101,6 +102,7 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
   onSuiteConfigChange,
   unit,
   onUnitChange,
+  initialPreset = 'hero',
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasWrapRef = useRef<HTMLDivElement | null>(null);
@@ -110,7 +112,8 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
   const [wingMode, setWingMode] = useState<'closed' | 'both' | 'left' | 'right'>('closed');
   const [showAccessories, setShowAccessories] = useState(true);
   const [showDimensions, setShowDimensions] = useState(true);
-  const [activePreset, setActivePreset] = useState<CameraPresetId>('hero');
+  const [activePreset, setActivePreset] = useState<CameraPresetId>(initialPreset);
+  const initialPresetRef = useRef(initialPreset);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -135,8 +138,8 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
     targetLook: THREE.Vector3;
   }>({
     active: false,
-    targetPos: new THREE.Vector3(...CAMERA_PRESETS[0].position),
-    targetLook: new THREE.Vector3(...CAMERA_PRESETS[0].target),
+    targetPos: new THREE.Vector3(...(CAMERA_PRESETS.find((preset) => preset.id === initialPreset) ?? CAMERA_PRESETS[0]).position),
+    targetLook: new THREE.Vector3(...(CAMERA_PRESETS.find((preset) => preset.id === initialPreset) ?? CAMERA_PRESETS[0]).target),
   });
 
   const showDimensionsRef = useRef(showDimensions);
@@ -154,8 +157,10 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
     const width = mountEl.clientWidth || 800;
     const height = mountEl.clientHeight || 560;
 
+    const startPreset =
+      CAMERA_PRESETS.find((preset) => preset.id === initialPresetRef.current) ?? CAMERA_PRESETS[0];
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.05, 30);
-    camera.position.set(...CAMERA_PRESETS[0].position);
+    camera.position.set(...startPreset.position);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({
@@ -231,7 +236,7 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
-    controls.target.set(...CAMERA_PRESETS[0].target);
+    controls.target.set(...startPreset.target);
     controls.minDistance = 1.25;
     controls.maxDistance = 8.5;
     controls.maxPolarAngle = Math.PI / 2 - 0.025; // Prevent going under studio floor
@@ -475,8 +480,8 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
       <div className="z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DCD2]/80 bg-[#F6F3EE]/90 px-3.5 py-2.5 backdrop-blur-md sm:px-5">
         <div className="flex items-center gap-2.5">
           <span className="inline-block h-2 w-2 rounded-full bg-emerald-700" />
-          <span className="font-mono text-[11px] tracking-wider text-[#57534E] uppercase">
-            1:1 Real-Scale 3D CAD Workbench · Drag to Orbit · Pinch/Scroll to Zoom
+          <span className="hidden font-mono text-[11px] tracking-wider text-[#57534E] uppercase sm:inline">
+            Drag to orbit · Pinch or scroll to zoom
           </span>
         </div>
 
@@ -524,8 +529,8 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
       {/* Main WebGL Viewport */}
       <div
         ref={canvasWrapRef}
-        className={`relative w-full select-none overflow-hidden ${
-          isExpanded ? 'flex-1' : 'h-[390px] sm:h-[490px] lg:h-[560px]'
+        className={`relative w-full touch-none select-none overflow-hidden ${
+          isExpanded ? 'flex-1' : 'h-[70vh] min-h-[420px] lg:h-[640px]'
         }`}
       >
         {/* Projected 3D Architectural Dimension Badges */}
@@ -625,9 +630,9 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
         </div>
 
         {/* Floating Inspection Toggles (Top-Right inside Canvas) */}
-        <div className="absolute top-3 right-3 z-10 flex flex-col items-end gap-1.5 sm:flex-row">
+        <div className="absolute inset-x-3 top-14 z-10 flex gap-1.5 overflow-x-auto sm:inset-x-auto sm:top-3 sm:right-3 sm:left-auto sm:flex-wrap sm:justify-end">
           {/* Garuda Twin-Wing Piston Controls: Closed / Left / Right / Both */}
-          <div className="inline-flex items-center gap-0.5 rounded-full border border-[#1C1917]/20 bg-[#FAF8F5]/95 p-1 shadow-sm backdrop-blur-md">
+          <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[#1C1917]/20 bg-[#FAF8F5]/95 p-1 shadow-sm backdrop-blur-md">
             <Archive className="mr-1 ml-2 h-3.5 w-3.5 text-[#1C1917]" />
             {(
               [
@@ -649,7 +654,7 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
                     setActivePreset('storage');
                   }
                 }}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition ${
                   wingMode === wOpt.id
                     ? 'bg-[#1C1917] text-[#FAF8F5]'
                     : 'text-[#44403C] hover:bg-[#ECE6DD]'
@@ -664,7 +669,7 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
             <button
               type="button"
               onClick={() => setShowAccessories((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-xs backdrop-blur-md transition ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap shadow-xs backdrop-blur-md transition ${
                 showAccessories
                   ? 'border-[#DCD5CA] bg-[#FAF8F5]/92 text-[#292524] hover:bg-[#ECE6DD]'
                   : 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
@@ -677,7 +682,7 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
           <button
             type="button"
             onClick={() => setShowBedding((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-xs backdrop-blur-md transition ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap shadow-xs backdrop-blur-md transition ${
               !showBedding
                 ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
                 : 'border-[#DCD5CA] bg-[#FAF8F5]/92 text-[#292524] hover:bg-[#ECE6DD]'
@@ -690,7 +695,7 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
           <button
             type="button"
             onClick={() => setShowDimensions((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-xs backdrop-blur-md transition ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap shadow-xs backdrop-blur-md transition ${
               showDimensions
                 ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
                 : 'border-[#DCD5CA] bg-[#FAF8F5]/92 text-[#292524] hover:bg-[#ECE6DD]'

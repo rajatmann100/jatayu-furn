@@ -27,20 +27,24 @@ interface PartInspectorModalProps {
   unit: MeasurementUnit;
 }
 
-export const PartInspectorModal: React.FC<PartInspectorModalProps> = ({
+export function PartPreview3D({
   part,
-  requiredQty,
-  onClose,
+  viewMode,
+  variant,
   bedDims,
   tableDims,
-  variant,
-  unit,
-}) => {
-  const [viewMode, setViewMode] = useState<'part' | 'xray'>('part');
+  className,
+}: {
+  part: WoodenPartSpec;
+  viewMode: 'part' | 'xray';
+  variant: FinishVariant;
+  bedDims: BedDimensionsMm;
+  tableDims: SideTableDimensionsMm;
+  className?: string;
+}) {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!part) return;
     const mountEl = mountRef.current;
     if (!mountEl) return;
 
@@ -136,6 +140,20 @@ export const PartInspectorModal: React.FC<PartInspectorModalProps> = ({
     };
   }, [part, viewMode, variant, bedDims, tableDims]);
 
+  return <div ref={mountRef} className={className ?? 'relative h-full w-full touch-none'} />;
+}
+
+export const PartInspectorModal: React.FC<PartInspectorModalProps> = ({
+  part,
+  requiredQty,
+  onClose,
+  bedDims,
+  tableDims,
+  variant,
+  unit,
+}) => {
+  const [viewMode, setViewMode] = useState<'part' | 'xray'>('part');
+
   if (!part) return null;
 
   const dimsLabel = `${formatLength(part.lengthMm, unit)} × ${formatLength(
@@ -174,7 +192,15 @@ export const PartInspectorModal: React.FC<PartInspectorModalProps> = ({
         </div>
 
         {/* Interactive 3D Viewport */}
-        <div className="relative h-[340px] w-full sm:h-[430px]" ref={mountRef}>
+        <div className="relative h-[340px] w-full sm:h-[430px]">
+          <PartPreview3D
+            part={part}
+            viewMode={viewMode}
+            variant={variant}
+            bedDims={bedDims}
+            tableDims={tableDims}
+            className="absolute inset-0 touch-none"
+          />
           {/* Mode Toggle Overlay */}
           <div className="absolute top-3 left-3 z-10 inline-flex rounded-full border border-[#DCD5CA] bg-[#FAF8F4]/95 p-1 shadow-sm backdrop-blur-md">
             <button

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Archive,
   ArrowDownToLine,
@@ -16,10 +16,13 @@ import {
   groupParts,
   SpecIcon,
 } from '../data/catalog';
-import { getPartImageSrc, getPartXRayImageSrc } from '../data/woodCutList';
-import { FinishId } from '../types/product';
+import { KING_BED_SPEC } from '../data/kingBedSpec';
+import { generateWoodenCutList, getPartImageSrc, getPartXRayImageSrc } from '../data/woodCutList';
+import { FinishId, MeasurementUnit, SideTableConfig } from '../types/product';
 import { formatPriceINR } from '../utils/units';
+import { BedViewer3D } from './BedViewer3D';
 import { FinishToggle } from './FinishToggle';
+import { PartPreview3D } from './PartInspectorModal';
 
 const SPEC_ICONS: Record<SpecIcon, typeof Ruler> = {
   ruler: Ruler,
@@ -55,6 +58,10 @@ function ProductPane({
   onFinish: (finish: FinishId) => void;
 }) {
   const [index, setIndex] = useState(0);
+  const [suiteConfig, setSuiteConfig] = useState<SideTableConfig>(
+    item.partFamily === 'side_table' ? 'single' : 'pair'
+  );
+  const [unit, setUnit] = useState<MeasurementUnit>('cm');
   const photo = item.photos[index] ?? item.photos[0];
   const count = item.photos.length;
 
@@ -63,7 +70,20 @@ function ProductPane({
   };
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-10">
+    <div className="space-y-8">
+      <BedViewer3D
+        dimensionsMm={KING_BED_SPEC.dimensionsMm}
+        sideTableDims={KING_BED_SPEC.companionSideTable.dimensionsMm}
+        finishes={KING_BED_SPEC.finishes}
+        activeFinish={finish}
+        onFinishChange={onFinish}
+        suiteConfig={suiteConfig}
+        onSuiteConfigChange={setSuiteConfig}
+        unit={unit}
+        onUnitChange={setUnit}
+        initialPreset={item.partFamily === 'side_table' ? 'bedside' : 'hero'}
+      />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-7">
         <div className="relative overflow-hidden rounded-2xl bg-[#E7E1D6]">
           <img
@@ -139,6 +159,7 @@ function ProductPane({
           })}
         </dl>
       </div>
+      </div>
     </div>
   );
 }
@@ -153,11 +174,23 @@ function PartsPane({
   finish: FinishId;
 }) {
   const [mode, setMode] = useState<'part' | 'place'>('part');
+  const [selectedCode, setSelectedCode] = useState(parts[0]?.code ?? '');
   const groups = groupParts(parts);
+  const cutList = useMemo(
+    () =>
+      generateWoodenCutList(
+        KING_BED_SPEC.dimensionsMm,
+        KING_BED_SPEC.companionSideTable.dimensionsMm
+      ),
+    []
+  );
+  const selectedSpec = cutList.find((part) => part.partCode === selectedCode);
+  const selectedView = parts.find((part) => part.code === selectedCode);
+  const viewMode = mode === 'place' ? 'xray' : 'part';
 
   return (
     <div>
-      <div className="mb-5 flex items-center justify-between gap-3">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <p className="font-mono text-[10px] tracking-[0.16em] text-[#78716C] uppercase">Sizes in mm</p>
         <div className="inline-flex rounded-full border border-[#DCD5CA] bg-[#FAF8F4] p-0.5" role="group" aria-label="Part image">
           <button
@@ -185,6 +218,28 @@ function PartsPane({
         </div>
       </div>
 
+      {selectedSpec && (
+        <div
+          className="relative mb-8 overflow-hidden rounded-2xl border border-[#DED8CE] bg-[#EFEAE1]"
+          aria-label={`${selectedView?.name ?? 'Part'} of ${item.name}`}
+        >
+          <PartPreview3D
+            part={selectedSpec}
+            viewMode={viewMode}
+            variant={KING_BED_SPEC.finishes[finish]}
+            bedDims={KING_BED_SPEC.dimensionsMm}
+            tableDims={KING_BED_SPEC.companionSideTable.dimensionsMm}
+            className="h-[62vh] min-h-[380px] w-full touch-none lg:h-[560px]"
+          />
+          {selectedView && (
+            <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-[#FAF8F4]/95 px-3 py-1 text-sm font-medium text-[#1C1917]">
+              {selectedView.name}
+              <span className="ml-2 font-mono text-xs">×{selectedView.qty}</span>
+            </p>
+          )}
+        </div>
+      )}
+
       <div className="space-y-8">
         {groups.map((group) => (
           <section key={group.name} aria-label={group.name}>
@@ -195,23 +250,32 @@ function PartsPane({
                   mode === 'part'
                     ? getPartImageSrc(part.code, finish)
                     : getPartXRayImageSrc(part.code, finish);
+                const selected = part.code === selectedCode;
                 return (
-                  <figure key={part.code} className="min-w-0">
-                    <div className="relative overflow-hidden rounded-xl bg-[#E8E2D8]">
+                  <button
+                    key={part.code}
+                    type="button"
+                    onClick={() => setSelectedCode(part.code)}
+                    aria-pressed={selected}
+                    className="min-w-0 text-left"
+                  >
+                    <div
+                      className={`relative overflow-hidden rounded-xl bg-[#E8E2D8] ring-2 ${
+                        selected ? 'ring-[#1C1917]' : 'ring-transparent'
+                      }`}
+                    >
                       <img
                         src={src}
-                        alt={`${part.name}, part of ${item.name}`}
+                        alt=""
                         className="aspect-[3/2] w-full object-contain"
                       />
                       <span className="absolute top-2 right-2 rounded-full bg-[#FAF8F4]/95 px-2 py-0.5 font-mono text-[11px] font-medium text-[#1C1917]">
                         ×{part.qty}
                       </span>
                     </div>
-                    <figcaption className="mt-2 px-0.5">
-                      <p className="text-sm font-medium text-[#1C1917]">{part.name}</p>
-                      <p className="mt-0.5 font-mono text-[10px] text-[#78716C]">{part.size}</p>
-                    </figcaption>
-                  </figure>
+                    <p className="mt-2 px-0.5 text-sm font-medium text-[#1C1917]">{part.name}</p>
+                    <p className="mt-0.5 px-0.5 font-mono text-[10px] text-[#78716C]">{part.size}</p>
+                  </button>
                 );
               })}
             </div>
