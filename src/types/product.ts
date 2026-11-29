@@ -1,0 +1,101 @@
+export type FinishId = 'light' | 'dark';
+
+export type MeasurementUnit = 'in' | 'cm' | 'mm';
+
+export type CommerceMode = 'brochure' | 'instagram_shop' | 'direct_checkout';
+
+export interface FinishVariant {
+  id: FinishId;
+  name: string;
+  shortLabel: string;
+  tagline: string;
+  timberSpecies: string;
+  oilFinish: string;
+  upholsteryName: string;
+  swatchHex: string;
+  secondarySwatchHex: string;
+  woodPalette: {
+    base: string;
+    grainDark: string;
+    grainLight: string;
+    roughness: number;
+  };
+  upholsteryHex: string;
+  sheetHex: string;
+  throwHex: string;
+  brassHex: string;
+  sku: string;
+  metaRetailerItemId: string;
+}
+
+export interface RenderedPhoto {
+  id: string;
+  angleKey: 'hero' | 'headboard' | 'profile' | 'structure';
+  title: string;
+  caption: string;
+  cameraSpec: string;
+  srcByFinish: Record<FinishId, string>;
+}
+
+export interface BedDimensionsMm {
+  overallLengthMm: number;
+  overallWidthMm: number;
+  headboardHeightMm: number;
+  platformTopHeightMm: number;
+  underbedClearanceMm: number;
+  railHeightMm: number;
+  railThicknessMm: number;
+  headboardDepthMm: number;
+  headboardReclineDeg: number;
+  mattressLengthMm: number;
+  mattressWidthMm: number;
+  recommendedMattressHeightMm: number;
+  mattressRecessDepthMm: number;
+  cavityLengthMm: number;
+  cavityWidthMm: number;
+  slatTopHeightMm: number;
+  sleepingSurfaceHeightMm: number;
+  slatCount: number;
+  slatWidthMm: number;
+  slatThicknessMm: number;
+  slatGapMm: number;
+  legInsetMm: number;
+  legTopWidthMm: number;
+  legBottomWidthMm: number;
+}
+
+export interface SpecItem {
+  label: string;
+  value: string;
+  detail?: string;
+}
+
+export interface ProductBrochureSpec {
+  id: string;
+  editionNumber: string;
+  collectionName: string;
+  name: string;
+  subtitle: string;
+  category: string;
+  summary: string;
+  story: string;
+  dimensionsMm: BedDimensionsMm;
+  finishes: Record<FinishId, FinishVariant>;
+  renderedPhotos: RenderedPhoto[];
+  engineeringSpecs: {
+    structure: SpecItem[];
+    materialsAndCraft: SpecItem[];
+    mattressAndErgonomics: SpecItem[];
+    deliveryAndAssembly: SpecItem[];
+  };
+  commerce: {
+    mode: CommerceMode;
+    indicativePriceINR: number;
+    indicativePriceUSD: number;
+    leadTimeWeeks: string;
+    warrantyYears: number;
+    madeToOrderLocation: string;
+    instagramHandle: string;
+    metaCatalogReady: boolean;
+  };
+}

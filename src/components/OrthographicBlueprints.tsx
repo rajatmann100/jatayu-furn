@@ -1,0 +1,299 @@
+import React from 'react';
+import { BedDimensionsMm, MeasurementUnit } from '../types/product';
+import { formatLength } from '../utils/units';
+
+interface OrthographicBlueprintsProps {
+  dims: BedDimensionsMm;
+  unit: MeasurementUnit;
+}
+
+export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
+  dims,
+  unit,
+}) => {
+  const f = (mm: number) => formatLength(mm, unit);
+
+  return (
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      {/* 1. TOP PLAN ORTHOGRAPHIC VIEW */}
+      <div className="flex flex-col justify-between rounded-2xl border border-[#DFD9CE] bg-[#FAF8F4] p-5 sm:p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <span className="font-mono text-[10px] tracking-widest text-[#78716C] uppercase">
+              Drawing 01 · Plan
+            </span>
+            <h4 className="font-serif text-xl font-medium text-[#1C1917]">
+              Top Structural Footprint
+            </h4>
+          </div>
+          <span className="rounded-md bg-[#EFEBE3] px-2 py-0.5 font-mono text-[11px] text-[#57534E]">
+            Scale 1:25
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 320 350"
+          className="mx-auto w-full max-w-[300px] text-[#1C1917]"
+          aria-label="Top plan orthographic drawing of Garud King Bed"
+        >
+          {/* Outer Overall Width Dimension Top */}
+          <line x1="48" y1="26" x2="272" y2="26" stroke="#78716C" strokeWidth="1" />
+          <line x1="48" y1="20" x2="48" y2="44" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
+          <line x1="272" y1="20" x2="272" y2="44" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
+          <text x="160" y="18" textAnchor="middle" className="fill-[#1C1917] font-mono text-[10px] font-medium">
+            Overall W: {f(dims.overallWidthMm)}
+          </text>
+
+          {/* Winged Headboard Crown */}
+          <rect x="42" y="46" width="236" height="16" rx="2" fill="#E7E0D5" stroke="#1C1917" strokeWidth="1.4" />
+          {/* Twin Reclined Cushions */}
+          <rect x="56" y="62" width="100" height="12" rx="3" fill="#F3EFE8" stroke="#1C1917" strokeWidth="1" />
+          <rect x="164" y="62" width="100" height="12" rx="3" fill="#F3EFE8" stroke="#1C1917" strokeWidth="1" />
+
+          {/* Outer Solid Wood Frame */}
+          <rect x="48" y="62" width="224" height="248" rx="3" fill="none" stroke="#1C1917" strokeWidth="1.6" />
+          {/* Inner Mattress Cavity */}
+          <rect x="57" y="74" width="206" height="227" fill="#F5F2EC" stroke="#1C1917" strokeWidth="1.1" />
+
+          {/* Longitudinal Center Spine */}
+          <rect x="156" y="74" width="8" height="227" fill="#DFD6C8" stroke="#1C1917" strokeWidth="0.9" />
+
+          {/* 14 Hardwood Slats */}
+          {Array.from({ length: dims.slatCount }).map((_, idx) => {
+            const sy = 80 + idx * 15.6;
+            return (
+              <rect
+                key={idx}
+                x="59"
+                y={sy}
+                width="202"
+                height="8"
+                rx="1"
+                fill="#EAE3D7"
+                stroke="#44403C"
+                strokeWidth="0.65"
+              />
+            );
+          })}
+
+          {/* Inner Mattress Cavity Callout */}
+          <rect x="92" y="168" width="136" height="38" rx="4" fill="#FAF8F4" stroke="#1C1917" strokeWidth="0.9" />
+          <text x="160" y="184" textAnchor="middle" className="fill-[#1C1917] font-mono text-[9.5px] font-medium">
+            King Cavity
+          </text>
+          <text x="160" y="198" textAnchor="middle" className="fill-[#57534E] font-mono text-[9.5px]">
+            {f(dims.mattressLengthMm)} × {f(dims.mattressWidthMm)}
+          </text>
+
+          {/* Overall Length Right Dimension */}
+          <line x1="292" y1="46" x2="292" y2="310" stroke="#78716C" strokeWidth="1" />
+          <line x1="274" y1="46" x2="298" y2="46" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
+          <line x1="274" y1="310" x2="298" y2="310" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
+          <text
+            x="306"
+            y="178"
+            textAnchor="middle"
+            transform="rotate(90 306 178)"
+            className="fill-[#1C1917] font-mono text-[10px] font-medium"
+          >
+            Overall L: {f(dims.overallLengthMm)}
+          </text>
+        </svg>
+
+        <p className="mt-3 border-t border-[#E8E2D8] pt-3 font-mono text-[11px] text-[#57534E]">
+          14 × solid slats ({f(dims.slatWidthMm)} wide) · {f(dims.slatGapMm)} breathable gap · central spine beam
+        </p>
+      </div>
+
+      {/* 2. SIDE PROFILE ELEVATION */}
+      <div className="flex flex-col justify-between rounded-2xl border border-[#DFD9CE] bg-[#FAF8F4] p-5 sm:p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <span className="font-mono text-[10px] tracking-widest text-[#78716C] uppercase">
+              Drawing 02 · Side Elevation
+            </span>
+            <h4 className="font-serif text-xl font-medium text-[#1C1917]">
+              Ergonomic Recline & Heights
+            </h4>
+          </div>
+          <span className="rounded-md bg-[#EFEBE3] px-2 py-0.5 font-mono text-[11px] text-[#57534E]">
+            6.5° Recline
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 360 270"
+          className="mx-auto w-full max-w-[340px] text-[#1C1917]"
+          aria-label="Side elevation orthographic drawing of Garud King Bed"
+        >
+          {/* Floor Baseline */}
+          <line x1="28" y1="224" x2="336" y2="224" stroke="#1C1917" strokeWidth="1.4" />
+
+          {/* Reclined Headboard Post (6.5 deg tilt) */}
+          <polygon
+            points="66,202 52,72 64,72 78,202"
+            fill="#E7E0D5"
+            stroke="#1C1917"
+            strokeWidth="1.4"
+          />
+          {/* Upholstered Headboard Cushion Profile */}
+          <polygon
+            points="77,182 66,86 78,85 89,180"
+            fill="#F3EFE8"
+            stroke="#1C1917"
+            strokeWidth="1.1"
+          />
+
+          {/* Dashed Mattress Profile (10" recommended) */}
+          <rect
+            x="84"
+            y="148"
+            width="214"
+            height="34"
+            rx="5"
+            fill="#F7F5F0"
+            stroke="#78716C"
+            strokeWidth="1.1"
+            strokeDasharray="4 3"
+          />
+          <text x="191" y="167" textAnchor="middle" className="fill-[#57534E] font-mono text-[9.5px]">
+            10" Mattress → {f(dims.sleepingSurfaceHeightMm)} Sleep H
+          </text>
+
+          {/* Horizontal Solid Wood Side Rail */}
+          <rect
+            x="66"
+            y="176"
+            width="238"
+            height="22"
+            rx="2"
+            fill="#E7E0D5"
+            stroke="#1C1917"
+            strokeWidth="1.5"
+          />
+
+          {/* Inset Tapered Legs (Rear, Center Leveler, Front) */}
+          <polygon points="76,198 86,198 84,224 78,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
+          <polygon points="182,198 188,198 187,224 183,224" fill="#EFEBE3" stroke="#57534E" strokeWidth="1" />
+          <polygon points="284,198 294,198 292,224 286,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
+
+          {/* Headboard Height Dimension (Left) */}
+          <line x1="34" y1="72" x2="34" y2="224" stroke="#78716C" strokeWidth="1" />
+          <line x1="28" y1="72" x2="50" y2="72" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
+          <text
+            x="22"
+            y="148"
+            textAnchor="middle"
+            transform="rotate(-90 22 148)"
+            className="fill-[#1C1917] font-mono text-[10px] font-medium"
+          >
+            HB: {f(dims.headboardHeightMm)}
+          </text>
+
+          {/* Platform Height & Under-bed Clearance (Right) */}
+          <line x1="320" y1="176" x2="320" y2="224" stroke="#78716C" strokeWidth="1" />
+          <line x1="304" y1="176" x2="326" y2="176" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
+          <text x="322" y="169" textAnchor="end" className="fill-[#1C1917] font-mono text-[9.5px] font-medium">
+            Rail: {f(dims.platformTopHeightMm)}
+          </text>
+          <text x="322" y="214" textAnchor="end" className="fill-[#57534E] font-mono text-[9px]">
+            Clearance: {f(dims.underbedClearanceMm)}
+          </text>
+
+          {/* Overall Length Bottom Dimension */}
+          <line x1="52" y1="246" x2="304" y2="246" stroke="#78716C" strokeWidth="1" />
+          <line x1="52" y1="226" x2="52" y2="252" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
+          <line x1="304" y1="226" x2="304" y2="252" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
+          <text x="178" y="261" textAnchor="middle" className="fill-[#1C1917] font-mono text-[10px] font-medium">
+            Total Depth: {f(dims.overallLengthMm)}
+          </text>
+        </svg>
+
+        <p className="mt-3 border-t border-[#E8E2D8] pt-3 font-mono text-[11px] text-[#57534E]">
+          {f(dims.mattressRecessDepthMm)} mattress capture lip · {f(dims.legInsetMm)} recessed toe-kick leg inset
+        </p>
+      </div>
+
+      {/* 3. FRONT ELEVATION */}
+      <div className="flex flex-col justify-between rounded-2xl border border-[#DFD9CE] bg-[#FAF8F4] p-5 sm:p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <span className="font-mono text-[10px] tracking-widest text-[#78716C] uppercase">
+              Drawing 03 · Front Elevation
+            </span>
+            <h4 className="font-serif text-xl font-medium text-[#1C1917]">
+              Winged Crown & Twin Cushions
+            </h4>
+          </div>
+          <span className="rounded-md bg-[#EFEBE3] px-2 py-0.5 font-mono text-[11px] text-[#57534E]">
+            Symmetrical
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 340 270"
+          className="mx-auto w-full max-w-[320px] text-[#1C1917]"
+          aria-label="Front elevation orthographic drawing of Garud King Bed"
+        >
+          {/* Floor Baseline */}
+          <line x1="24" y1="224" x2="316" y2="224" stroke="#1C1917" strokeWidth="1.4" />
+
+          {/* Winged Crown Top Bar */}
+          <rect x="40" y="72" width="260" height="12" rx="2" fill="#E7E0D5" stroke="#1C1917" strokeWidth="1.4" />
+
+          {/* Outer Vertical Stiles + Center Stile */}
+          <rect x="46" y="84" width="12" height="114" fill="#E7E0D5" stroke="#1C1917" strokeWidth="1.2" />
+          <rect x="282" y="84" width="12" height="114" fill="#E7E0D5" stroke="#1C1917" strokeWidth="1.2" />
+          <rect x="165" y="84" width="10" height="92" fill="#E7E0D5" stroke="#1C1917" strokeWidth="1.1" />
+
+          {/* Twin Upholstered Backrest Cushions + Leather Straps */}
+          <rect x="61" y="88" width="101" height="72" rx="6" fill="#F3EFE8" stroke="#1C1917" strokeWidth="1.1" />
+          <rect x="178" y="88" width="101" height="72" rx="6" fill="#F3EFE8" stroke="#1C1917" strokeWidth="1.1" />
+          {/* Strap loops */}
+          <rect x="86" y="71" width="6" height="19" rx="1" fill="#8C623E" />
+          <rect x="132" y="71" width="6" height="19" rx="1" fill="#8C623E" />
+          <rect x="202" y="71" width="6" height="19" rx="1" fill="#8C623E" />
+          <rect x="248" y="71" width="6" height="19" rx="1" fill="#8C623E" />
+
+          {/* Dashed Mattress Front Silhouette */}
+          <rect
+            x="55"
+            y="148"
+            width="230"
+            height="28"
+            rx="5"
+            fill="#FAF8F4"
+            stroke="#78716C"
+            strokeWidth="1"
+            strokeDasharray="4 3"
+          />
+
+          {/* Solid Front Foot Rail */}
+          <rect x="46" y="176" width="248" height="22" rx="2" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.5" />
+          {/* Brass Tenon Pins */}
+          <circle cx="53" cy="183" r="1.5" fill="#B59155" />
+          <circle cx="53" cy="191" r="1.5" fill="#B59155" />
+          <circle cx="287" cy="183" r="1.5" fill="#B59155" />
+          <circle cx="287" cy="191" r="1.5" fill="#B59155" />
+
+          {/* Tapered Legs + Center Spine Support Foot */}
+          <polygon points="58,198 68,198 66,224 60,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
+          <polygon points="167,198 173,198 172,224 168,224" fill="#EFEBE3" stroke="#57534E" strokeWidth="1" />
+          <polygon points="272,198 282,198 280,224 274,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
+
+          {/* Frame Width Dimension Bottom */}
+          <line x1="46" y1="246" x2="294" y2="246" stroke="#78716C" strokeWidth="1" />
+          <line x1="46" y1="226" x2="46" y2="252" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
+          <line x1="294" y1="226" x2="294" y2="252" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
+          <text x="170" y="261" textAnchor="middle" className="fill-[#1C1917] font-mono text-[10px] font-medium">
+            Frame Width: {f(dims.overallWidthMm)} · Rail: {f(dims.railThicknessMm)}
+          </text>
+        </svg>
+
+        <p className="mt-3 border-t border-[#E8E2D8] pt-3 font-mono text-[11px] text-[#57534E]">
+          Solid brass tenon pins · removable zippered headboard cushions · central support leg
+        </p>
+      </div>
+    </div>
+  );
+};
