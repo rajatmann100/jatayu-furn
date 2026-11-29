@@ -53,13 +53,6 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss(), studioRenderSavePlugin()],
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three'],
-        },
-      },
-    },
     chunkSizeWarningLimit: 650,
   },
 });

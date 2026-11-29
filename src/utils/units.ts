@@ -29,10 +29,10 @@ export function formatDualLength(mm: number, primary: MeasurementUnit): string {
   return `${main} (${formatLength(mm, 'in')})`;
 }
 
+/** Storefront price, same string everywhere: "₹32,000 INR". */
 export function formatPriceINR(amount: number): string {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
+  const formatted = new Intl.NumberFormat('en-IN', {
     maximumFractionDigits: 0,
   }).format(amount);
+  return `₹${formatted} INR`;
 }
