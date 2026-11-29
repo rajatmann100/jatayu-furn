@@ -282,7 +282,7 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
         </p>
       </div>
 
-      {/* 3. FRONT ELEVATION */}
+      {/* 3. FRONT ELEVATION — GARUDA TWIN-WING PISTON LIFT */}
       <div className="flex flex-col justify-between rounded-2xl border border-[#DFD9CE] bg-[#FAF8F4] p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <div>
@@ -290,18 +290,18 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
               Drawing 03 · Front Elevation
             </span>
             <h4 className="font-serif text-xl font-medium text-[#1C1917]">
-              Winged Crown & Twin Cushions
+              Twin "Garuda Wing" Piston Lift
             </h4>
           </div>
           <span className="rounded-md bg-[#EFEBE3] px-2 py-0.5 font-mono text-[11px] text-[#57534E]">
-            Symmetrical
+            4 Gas Pistons
           </span>
         </div>
 
         <svg
           viewBox="0 0 340 270"
           className="mx-auto w-full max-w-[320px] text-[#1C1917]"
-          aria-label="Front elevation orthographic drawing of Garud King Bed"
+          aria-label="Front elevation orthographic drawing of Garud King Bed with Twin Wing Piston Lift"
         >
           {/* Floor Baseline */}
           <line x1="24" y1="224" x2="316" y2="224" stroke="#1C1917" strokeWidth="1.4" />
@@ -317,49 +317,45 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
           {/* Twin Upholstered Backrest Cushions + Leather Straps */}
           <rect x="61" y="88" width="101" height="72" rx="6" fill="#F3EFE8" stroke="#1C1917" strokeWidth="1.1" />
           <rect x="178" y="88" width="101" height="72" rx="6" fill="#F3EFE8" stroke="#1C1917" strokeWidth="1.1" />
-          {/* Strap loops */}
           <rect x="86" y="71" width="6" height="19" rx="1" fill="#8C623E" />
           <rect x="132" y="71" width="6" height="19" rx="1" fill="#8C623E" />
           <rect x="202" y="71" width="6" height="19" rx="1" fill="#8C623E" />
           <rect x="248" y="71" width="6" height="19" rx="1" fill="#8C623E" />
 
-          {/* Dashed Mattress Front Silhouette */}
-          <rect
-            x="55"
-            y="148"
-            width="230"
-            height="28"
-            rx="5"
-            fill="#FAF8F4"
-            stroke="#78716C"
-            strokeWidth="1"
-            strokeDasharray="4 3"
-          />
+          {/* Dashed Twin "Garuda Wings" Open Trajectory + Pistons */}
+          <line x1="164" y1="168" x2="72" y2="104" stroke="#8C623E" strokeWidth="1.4" strokeDasharray="4 3" />
+          <line x1="176" y1="168" x2="268" y2="104" stroke="#8C623E" strokeWidth="1.4" strokeDasharray="4 3" />
+          {/* Left & Right Gas Pistons */}
+          <line x1="138" y1="186" x2="106" y2="128" stroke="#1C1917" strokeWidth="1.6" />
+          <line x1="202" y1="186" x2="234" y2="128" stroke="#1C1917" strokeWidth="1.6" />
+          <text x="170" y="122" textAnchor="middle" className="fill-[#8C623E] font-mono text-[8.5px] font-semibold">
+            2 Center-Hinged Wings (38°)
+          </text>
 
-          {/* Solid Front Foot Rail */}
-          <rect x="46" y="176" width="248" height="22" rx="2" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.5" />
+          {/* Solid Deep Front Vault Rail */}
+          <rect x="46" y="170" width="248" height="38" rx="2" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.5" />
           {/* Brass Tenon Pins */}
-          <circle cx="53" cy="183" r="1.5" fill="#B59155" />
-          <circle cx="53" cy="191" r="1.5" fill="#B59155" />
-          <circle cx="287" cy="183" r="1.5" fill="#B59155" />
-          <circle cx="287" cy="191" r="1.5" fill="#B59155" />
+          <circle cx="53" cy="182" r="1.5" fill="#B59155" />
+          <circle cx="53" cy="196" r="1.5" fill="#B59155" />
+          <circle cx="287" cy="182" r="1.5" fill="#B59155" />
+          <circle cx="287" cy="196" r="1.5" fill="#B59155" />
 
-          {/* Tapered Legs + Center Spine Support Foot */}
-          <polygon points="58,198 68,198 66,224 60,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
-          <polygon points="167,198 173,198 172,224 168,224" fill="#EFEBE3" stroke="#57534E" strokeWidth="1" />
-          <polygon points="272,198 282,198 280,224 274,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
+          {/* Sweeper-Clearance Tapered Legs + Center Spine Support Foot */}
+          <polygon points="58,208 68,208 66,224 60,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
+          <polygon points="167,208 173,208 172,224 168,224" fill="#EFEBE3" stroke="#57534E" strokeWidth="1" />
+          <polygon points="272,208 282,208 280,224 274,224" fill="#DFD6C8" stroke="#1C1917" strokeWidth="1.2" />
 
           {/* Frame Width Dimension Bottom */}
           <line x1="46" y1="246" x2="294" y2="246" stroke="#78716C" strokeWidth="1" />
           <line x1="46" y1="226" x2="46" y2="252" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
           <line x1="294" y1="226" x2="294" y2="252" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
           <text x="170" y="261" textAnchor="middle" className="fill-[#1C1917] font-mono text-[10px] font-medium">
-            Frame Width: {f(dims.overallWidthMm)} · Rail: {f(dims.railThicknessMm)}
+            Frame Width: {f(dims.overallWidthMm)} · 2 × Half Wings
           </text>
         </svg>
 
         <p className="mt-3 border-t border-[#E8E2D8] pt-3 font-mono text-[11px] text-[#57534E]">
-          Solid brass tenon pins · removable zippered headboard cushions · central support leg
+          2 independent piston-lifted wings · 4 × 650N gas springs · center hinge spine
         </p>
       </div>
     </div>

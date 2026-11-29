@@ -8,7 +8,9 @@ export interface BuiltKingBed {
   beddingGroup: THREE.Group;
   vaultContentsGroup: THREE.Group;
   structureGroup: THREE.Group;
-  liftDeckGroup: THREE.Group;
+  leftWingGroup: THREE.Group;
+  rightWingGroup: THREE.Group;
+  setWingLiftProgress: (leftProgress: number, rightProgress?: number) => void;
   setLiftProgress: (progress: number) => void;
   dispose: () => void;
 }
@@ -27,12 +29,16 @@ export function buildKingBedModel(
   const structureGroup = new THREE.Group();
   structureGroup.name = 'TimberStructureGroup';
 
-  const liftDeckGroup = new THREE.Group();
-  liftDeckGroup.name = 'HydraulicLiftDeckGroup';
+  const leftWingGroup = new THREE.Group();
+  leftWingGroup.name = 'GarudaLeftWingGroup';
+
+  const rightWingGroup = new THREE.Group();
+  rightWingGroup.name = 'GarudaRightWingGroup';
 
   const beddingGroup = new THREE.Group();
-  beddingGroup.name = 'StyledBeddingGroup';
+  beddingGroup.name = 'StyledBeddingStateProxy';
   beddingGroup.visible = showBedding;
+  const beddingMeshes: THREE.Object3D[] = [];
 
   const vaultContentsGroup = new THREE.Group();
   vaultContentsGroup.name = 'VaultStoredItemsGroup';
@@ -44,7 +50,6 @@ export function buildKingBedModel(
     return item;
   };
 
-  // Generate procedural PBR textures for current finish
   const woodTex = createWoodTextures(variant);
   track(woodTex.horizontalMap);
   track(woodTex.verticalMap);
@@ -54,7 +59,6 @@ export function buildKingBedModel(
   const fabricBump = track(createFabricBumpTexture(150));
   const throwBump = track(createFabricBumpTexture(85));
 
-  // Materials
   const woodHorizontalMat = track(
     new THREE.MeshStandardMaterial({
       map: woodTex.horizontalMap,
@@ -80,7 +84,7 @@ export function buildKingBedModel(
       map: woodTex.horizontalMap,
       bumpMap: woodTex.horizontalBump,
       bumpScale: 0.0018,
-      roughness: Math.min(0.72, variant.woodPalette.roughness + 0.08),
+      roughness: Math.min(0.74, variant.woodPalette.roughness + 0.1),
       metalness: 0.02,
     })
   );
@@ -103,8 +107,8 @@ export function buildKingBedModel(
 
   const chromeRodMat = track(
     new THREE.MeshStandardMaterial({
-      color: new THREE.Color('#D8D5CE'),
-      roughness: 0.18,
+      color: new THREE.Color('#DCD9D2'),
+      roughness: 0.16,
       metalness: 0.94,
     })
   );
@@ -173,14 +177,11 @@ export function buildKingBedModel(
     })
   );
 
-  // Coordinate system:
-  // Bed centered around X = 0, Z = 0, floor at Y = 0
-  // Headboard at negative Z, Footboard at positive Z
   const overallW = mm(dims.overallWidthMm);
   const overallL = mm(dims.overallLengthMm);
   const railT = mm(dims.railThicknessMm);
-  const railH = mm(dims.railHeightMm); // 0.270m deep vault perimeter
-  const clearanceY = mm(dims.underbedClearanceMm); // 0.110m sweeper/robot-vac clearance
+  const railH = mm(dims.railHeightMm); // 0.270m
+  const clearanceY = mm(dims.underbedClearanceMm); // 0.110m
   const platformTopY = mm(dims.platformTopHeightMm); // 0.380m
   const cavityW = mm(dims.cavityWidthMm);
   const cavityL = mm(dims.cavityLengthMm);
@@ -233,7 +234,6 @@ export function buildKingBedModel(
   rearFrameRail.position.set(0, railCenterY, zCavityStart - railT / 2);
   structureGroup.add(rearFrameRail);
 
-  // Brass tenon joinery pins on foot rail outer face
   const pinGeo = track(new THREE.CylinderGeometry(0.0038, 0.0038, 0.006, 16));
   pinGeo.rotateX(Math.PI / 2);
   for (const side of [-1, 1]) {
@@ -291,7 +291,6 @@ export function buildKingBedModel(
     structureGroup.add(glide);
   }
 
-  // Center Vault Leveling Legs beneath longitudinal divider
   const centerLegH = clearanceY - glideH;
   const centerLegGeo = track(new THREE.CylinderGeometry(0.026, 0.021, centerLegH, 18));
   const centerGlideGeo = track(new THREE.CylinderGeometry(0.022, 0.024, glideH, 18));
@@ -306,32 +305,48 @@ export function buildKingBedModel(
   }
 
   // ===========================================================================
-  // 3. 4-QUADRANT DUST-SEALED SOLID-WOOD STORAGE VAULT INTERIOR
+  // 3. CENTER HINGE SPINE & 4-QUADRANT VAULT INTERIOR
   // ===========================================================================
   const floorPanelT = 0.016;
   const floorTopY = clearanceY + 0.012 + floorPanelT; // ~0.138m
-  const dividerTopY = slatTopY - 0.054; // ~0.281m (clears hydraulic carrier underside)
-  const dividerH = dividerTopY - clearanceY - 0.006; // ~0.165-0.195m
-  const dividerCenterY = clearanceY + 0.006 + dividerH / 2;
+  const centerSpineT = 0.042; // 42mm heavy center hinge spine!
+  const spineTopY = slatTopY - 0.018;
+  const spineH = spineTopY - (clearanceY + 0.006);
+  const spineCenterY = clearanceY + 0.006 + spineH / 2;
 
-  // Longitudinal center divider wall (BED-VLT-01)
-  const centerDivT = 0.028;
-  const centerDivGeo = track(
-    new RoundedBoxGeometry(centerDivT, dividerH, cavityL - 0.006, 3, 0.003)
+  // Center Hinge Spine & Vault Divider (BED-VLT-01)
+  const centerSpineGeo = track(
+    new RoundedBoxGeometry(centerSpineT, spineH, cavityL - 0.006, 3, 0.003)
   );
-  const centerDivider = tagPart(new THREE.Mesh(centerDivGeo, woodHorizontalMat), 'BED-VLT-01');
-  centerDivider.position.set(0, dividerCenterY, zCavityCenter);
-  structureGroup.add(centerDivider);
+  const centerSpine = tagPart(new THREE.Mesh(centerSpineGeo, woodHorizontalMat), 'BED-VLT-01');
+  centerSpine.position.set(0, spineCenterY, zCavityCenter);
+  structureGroup.add(centerSpine);
+
+  // Brass center knuckle hinges along the Center Spine top edge
+  const hingeBarrelGeo = track(new THREE.CylinderGeometry(0.0055, 0.0055, 0.068, 14));
+  hingeBarrelGeo.rotateX(Math.PI / 2);
+  for (const side of [-1, 1]) {
+    for (const zFrac of [-0.36, 0, 0.36]) {
+      const hBarrel = new THREE.Mesh(hingeBarrelGeo, brassMat);
+      hBarrel.position.set(side * (centerSpineT / 2 + 0.002), spineTopY, zCavityCenter + cavityL * zFrac);
+      structureGroup.add(hBarrel);
+    }
+  }
 
   // Left & Right transverse cross-dividers (BED-VLT-02) forming 4 compartments
   const crossDivT = 0.026;
-  const baySpanX = (cavityW - centerDivT) / 2;
+  const crossDivH = spineH - 0.028;
+  const baySpanX = (cavityW - centerSpineT) / 2;
   const crossDivGeo = track(
-    new RoundedBoxGeometry(baySpanX - 0.004, dividerH, crossDivT, 3, 0.003)
+    new RoundedBoxGeometry(baySpanX - 0.004, crossDivH, crossDivT, 3, 0.003)
   );
   for (const sx of [-1, 1]) {
     const crossDiv = tagPart(new THREE.Mesh(crossDivGeo, woodHorizontalMat), 'BED-VLT-02');
-    crossDiv.position.set(sx * (centerDivT / 2 + baySpanX / 2), dividerCenterY, zCavityCenter);
+    crossDiv.position.set(
+      sx * (centerSpineT / 2 + baySpanX / 2),
+      clearanceY + 0.006 + crossDivH / 2,
+      zCavityCenter
+    );
     structureGroup.add(crossDiv);
   }
 
@@ -345,268 +360,321 @@ export function buildKingBedModel(
 
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      const bx = sx * (centerDivT / 2 + baySpanX / 2);
+      const bx = sx * (centerSpineT / 2 + baySpanX / 2);
       const bz = zCavityCenter + sz * (crossDivT / 2 + baySpanZ / 2);
 
-      const floorPanel = tagPart(new THREE.Mesh(floorPanelGeo, woodHorizontalMat), 'BED-VLT-03');
+      const floorPanel = tagPart(new THREE.Mesh(floorPanelGeo, slatWoodMat), 'BED-VLT-03');
       floorPanel.position.set(bx, floorTopY - floorPanelT / 2, bz);
       structureGroup.add(floorPanel);
 
       const ring = new THREE.Mesh(liftRingGeo, brassMat);
-      ring.position.set(bx, floorTopY + 0.001, bz + sz * (baySpanZ * 0.34));
+      ring.position.set(bx + sx * (baySpanX * 0.28), floorTopY + 0.001, bz);
       structureGroup.add(ring);
     }
   }
 
   // ===========================================================================
-  // 4. CURATED STORED HOUSEHOLD ITEMS INSIDE THE 4 VAULT BAYS (INTUITIVE SCALE!)
+  // 4. CURATED STORED ITEMS INSIDE THE 4 VAULT BAYS
   // ===========================================================================
-  const bayX = centerDivT / 2 + baySpanX / 2;
+  const bayX = centerSpineT / 2 + baySpanX / 2;
   const bayZRear = zCavityCenter - (crossDivT / 2 + baySpanZ / 2);
   const bayZFront = zCavityCenter + (crossDivT / 2 + baySpanZ / 2);
 
-  // Bay 1 (Rear-Left): Two thick folded winter Razai / Quilts tied with ribbon
-  const quiltGeo = track(new RoundedBoxGeometry(0.68, 0.068, 0.74, 5, 0.024));
+  // Bay 1 (Rear-Left): Folded Winter Razai / Quilts
+  const quiltGeo = track(new RoundedBoxGeometry(0.66, 0.065, 0.72, 5, 0.024));
   for (let q = 0; q < 2; q++) {
     const quilt = enableShadows(
       new THREE.Mesh(quiltGeo, q === 0 ? upholsteryMat : sheetMat)
     );
-    quilt.position.set(-bayX, floorTopY + 0.036 + q * 0.068, bayZRear);
+    quilt.position.set(-bayX, floorTopY + 0.035 + q * 0.066, bayZRear);
     quilt.rotation.y = q === 0 ? 0.02 : -0.03;
     vaultContentsGroup.add(quilt);
   }
-  const ribbonGeo = track(new RoundedBoxGeometry(0.69, 0.142, 0.036, 2, 0.005));
+  const ribbonGeo = track(new RoundedBoxGeometry(0.67, 0.136, 0.036, 2, 0.005));
   const ribbon = new THREE.Mesh(ribbonGeo, leatherStrapMat);
-  ribbon.position.set(-bayX, floorTopY + 0.071, bayZRear);
+  ribbon.position.set(-bayX, floorTopY + 0.068, bayZRear);
   vaultContentsGroup.add(ribbon);
 
-  // Bay 2 (Rear-Right): Hard-Shell Cabin/Medium Travel Suitcase + Brass Clasps
+  // Bay 2 (Rear-Right): Hard-Shell Travel Suitcase
   const suitcaseW = 0.48;
   const suitcaseH = 0.135;
   const suitcaseL = 0.72;
   const suitcaseGeo = track(new RoundedBoxGeometry(suitcaseW, suitcaseH, suitcaseL, 5, 0.022));
   const suitcase = enableShadows(new THREE.Mesh(suitcaseGeo, luggageShellMat));
-  suitcase.position.set(bayX - 0.04, floorTopY + suitcaseH / 2 + 0.002, bayZRear);
+  suitcase.position.set(bayX, floorTopY + suitcaseH / 2 + 0.002, bayZRear);
   suitcase.rotation.y = -0.04;
   vaultContentsGroup.add(suitcase);
 
-  const suitBandGeo = track(new RoundedBoxGeometry(suitcaseW + 0.006, 0.008, suitcaseL + 0.006, 3, 0.002));
+  const suitBandGeo = track(
+    new RoundedBoxGeometry(suitcaseW + 0.006, 0.008, suitcaseL + 0.006, 3, 0.002)
+  );
   const suitBand = new THREE.Mesh(suitBandGeo, brassMat);
-  suitBand.position.set(bayX - 0.04, floorTopY + suitcaseH / 2 + 0.002, bayZRear);
+  suitBand.position.set(bayX, floorTopY + suitcaseH / 2 + 0.002, bayZRear);
   suitBand.rotation.y = -0.04;
   vaultContentsGroup.add(suitBand);
 
-  // Bay 3 (Front-Left): Two Spare Guest Pillows + Folded Throw Blanket
-  const sparePillowGeo = track(new RoundedBoxGeometry(0.64, 0.095, 0.4, 5, 0.04));
+  // Bay 3 (Front-Left): Spare Guest Pillows + Folded Blanket
+  const sparePillowGeo = track(new RoundedBoxGeometry(0.62, 0.092, 0.39, 5, 0.038));
   for (const dz of [-0.2, 0.21]) {
     const sp = enableShadows(new THREE.Mesh(sparePillowGeo, sheetMat));
-    sp.position.set(-bayX + 0.02, floorTopY + 0.05, bayZFront + dz);
+    sp.position.set(-bayX, floorTopY + 0.048, bayZFront + dz);
     vaultContentsGroup.add(sp);
   }
-  const foldedBlanketGeo = track(new RoundedBoxGeometry(0.54, 0.048, 0.36, 4, 0.018));
+  const foldedBlanketGeo = track(new RoundedBoxGeometry(0.52, 0.046, 0.35, 4, 0.018));
   const foldedBlanket = enableShadows(new THREE.Mesh(foldedBlanketGeo, throwMat));
-  foldedBlanket.position.set(-bayX + 0.02, floorTopY + 0.12, bayZFront - 0.19);
+  foldedBlanket.position.set(-bayX, floorTopY + 0.116, bayZFront - 0.19);
   vaultContentsGroup.add(foldedBlanket);
 
-  // Bay 4 (Front-Right): Two Tailored Linen Organizer Cubes with Leather Pull Tabs
-  const cubeGeo = track(new RoundedBoxGeometry(0.58, 0.125, 0.38, 3, 0.01));
-  const tabGeo = track(new RoundedBoxGeometry(0.065, 0.02, 0.012, 2, 0.003));
+  // Bay 4 (Front-Right): Two Tailored Linen Organizer Boxes
+  const cubeGeo = track(new RoundedBoxGeometry(0.56, 0.122, 0.37, 3, 0.01));
+  const tabGeo = track(new RoundedBoxGeometry(0.012, 0.02, 0.065, 2, 0.003));
   for (const dz of [-0.21, 0.21]) {
     const cube = enableShadows(new THREE.Mesh(cubeGeo, linenOrganizerMat));
-    cube.position.set(bayX, floorTopY + 0.064, bayZFront + dz);
+    cube.position.set(bayX, floorTopY + 0.062, bayZFront + dz);
     vaultContentsGroup.add(cube);
 
     const pullTab = new THREE.Mesh(tabGeo, leatherStrapMat);
-    pullTab.position.set(bayX, floorTopY + 0.07, bayZFront + dz + 0.194);
+    pullTab.position.set(bayX + 0.284, floorTopY + 0.068, bayZFront + dz);
     vaultContentsGroup.add(pullTab);
   }
 
   structureGroup.add(vaultContentsGroup);
 
   // ===========================================================================
-  // 5. HINGED HYDRAULIC LIFT CARRIER + 14 HARDWOOD SLATS + MATTRESS DECK
+  // 5. TWO "GARUDA WING" LIFTING HALVES (CENTER-HINGED ALONG X=0 + 4 PISTONS)
   // ===========================================================================
-  // Pivot near head of cavity; pantograph motion shifts slightly +Z/+Y as it opens
-  // so the mattress clears the reclined headboard cushions cleanly!
-  const pivotBaseY = slatTopY - slatT; // 0.315m
-  const pivotBaseZ = zCavityStart + 0.025;
-  liftDeckGroup.position.set(0, pivotBaseY, pivotBaseZ);
+  const wingBasePivotX = centerSpineT / 2 + 0.003; // 0.024m from center X=0
+  const wingBasePivotY = slatTopY - slatT; // 0.315m
+  const wingWidth = baySpanX - 0.008; // ~0.889m per wing
+  const wingLenZ = cavityL - 0.022;
+  const wingStileT = 0.032;
+  const wingStileH = 0.052;
 
-  const localZ = (worldZ: number) => worldZ - pivotBaseZ;
-  const localY = (worldY: number) => worldY - pivotBaseY;
-
-  const carrierT = 0.032;
-  const carrierH = 0.052;
-  const carrierLenZ = cavityL - 0.024;
-  const carrierSpanX = cavityW - 0.02;
-
-  const carrierStileGeo = track(
-    new RoundedBoxGeometry(carrierT, carrierH, carrierLenZ, 3, 0.003)
+  const wingStileGeo = track(
+    new RoundedBoxGeometry(wingStileT, wingStileH, wingLenZ, 3, 0.003)
   );
-  for (const sx of [-1, 1]) {
-    const cStile = tagPart(new THREE.Mesh(carrierStileGeo, woodHorizontalMat), 'BED-LFT-01');
-    cStile.position.set(
-      sx * (carrierSpanX / 2 - carrierT / 2),
-      localY(slatTopY - carrierH / 2 - 0.002),
-      localZ(zCavityCenter)
-    );
-    liftDeckGroup.add(cStile);
-  }
-
-  const carrierCrossGeo = track(
-    new RoundedBoxGeometry(carrierSpanX - carrierT * 2, carrierH, carrierT, 3, 0.003)
+  const wingCrossGeo = track(
+    new RoundedBoxGeometry(wingWidth - wingStileT * 2, wingStileH, wingStileT, 3, 0.003)
   );
-  for (const wz of [zCavityStart + 0.028, zCavityEnd - 0.028]) {
-    const cCross = tagPart(new THREE.Mesh(carrierCrossGeo, woodHorizontalMat), 'BED-LFT-02');
-    cCross.position.set(0, localY(slatTopY - carrierH / 2 - 0.002), localZ(wz));
-    liftDeckGroup.add(cCross);
-  }
+  const halfSlatSpanX = wingWidth - 0.012;
+  const halfSlatGeo = track(new RoundedBoxGeometry(halfSlatSpanX, slatT, slatW, 3, 0.003));
+  const sidePullLoopGeo = track(new RoundedBoxGeometry(0.065, 0.012, 0.12, 3, 0.005));
 
-  // Foot-end saddle-leather hydraulic lift pull handle strap
-  const liftPullGeo = track(new RoundedBoxGeometry(0.13, 0.012, 0.075, 3, 0.005));
-  const liftPull = enableShadows(new THREE.Mesh(liftPullGeo, leatherStrapMat));
-  liftPull.position.set(0, localY(slatTopY + 0.004), localZ(zCavityEnd - 0.005));
-  liftDeckGroup.add(liftPull);
-
-  // 14 Breathable Solid Hardwood Slats housed into the Hydraulic Lift Carrier
-  const slatSpanX = carrierSpanX - 0.006;
-  const slatGeo = track(new RoundedBoxGeometry(slatSpanX, slatT, slatW, 3, 0.003));
-  const firstSlatZ = zCavityStart + 0.075;
-  const lastSlatZ = zCavityEnd - 0.075;
-  const slatStep = (lastSlatZ - firstSlatZ) / (dims.slatCount - 1);
-
-  for (let i = 0; i < dims.slatCount; i++) {
-    const slat = tagPart(new THREE.Mesh(slatGeo, slatWoodMat), 'BED-SUP-04');
-    slat.position.set(
-      0,
-      localY(slatTopY - slatT / 2),
-      localZ(firstSlatZ + i * slatStep)
-    );
-    liftDeckGroup.add(slat);
-  }
-
-  // Styled King Mattress, Duvet, Throw & Pillows ride directly on liftDeckGroup!
-  const matW = mm(dims.mattressWidthMm);
+  // Split-King Half-Mattresses & Tailored Bedding riding on each Garuda Wing!
+  const halfMatW = mm(dims.mattressWidthMm) / 2 - 0.003;
   const matL = mm(dims.mattressLengthMm);
   const matH = mm(dims.recommendedMattressHeightMm);
-  const matCenterY = slatTopY + matH / 2;
-
-  const mattressGeo = track(new RoundedBoxGeometry(matW, matH, matL, 6, 0.032));
-  const mattressMesh = enableShadows(new THREE.Mesh(mattressGeo, sheetMat));
-  mattressMesh.position.set(0, localY(matCenterY), localZ(zCavityCenter));
-  beddingGroup.add(mattressMesh);
+  const halfMattressGeo = track(new RoundedBoxGeometry(halfMatW, matH, matL, 6, 0.028));
 
   const duvetL = matL * 0.74;
-  const duvetW = matW + 0.026;
+  const halfDuvetW = halfMatW + 0.012;
   const duvetH = matH * 0.76;
-  const duvetGeo = track(new RoundedBoxGeometry(duvetW, duvetH, duvetL, 6, 0.038));
-  const duvetMesh = enableShadows(new THREE.Mesh(duvetGeo, sheetMat));
-  const duvetWorldY =
-    platformTopY + (matH - mm(dims.mattressRecessDepthMm)) - duvetH * 0.42 + 0.022;
-  duvetMesh.position.set(
-    0,
-    localY(duvetWorldY),
-    localZ(zCavityEnd - duvetL / 2 + 0.008)
-  );
-  beddingGroup.add(duvetMesh);
+  const halfDuvetGeo = track(new RoundedBoxGeometry(halfDuvetW, duvetH, duvetL, 6, 0.032));
 
   const throwL = 0.54;
-  const throwW = duvetW + 0.018;
+  const halfThrowW = halfDuvetW + 0.008;
   const throwH = duvetH + 0.018;
-  const throwGeo = track(new RoundedBoxGeometry(throwW, throwH, throwL, 6, 0.03));
-  const throwMesh = enableShadows(new THREE.Mesh(throwGeo, throwMat));
-  throwMesh.position.set(
-    0,
-    localY(duvetWorldY + 0.006),
-    localZ(zCavityEnd - throwL / 2 - 0.14)
-  );
-  beddingGroup.add(throwMesh);
+  const halfThrowGeo = track(new RoundedBoxGeometry(halfThrowW, throwH, throwL, 6, 0.026));
 
-  const sleepingTopY = slatTopY + matH;
-  const kingPillowGeo = track(new RoundedBoxGeometry(0.78, 0.155, 0.44, 6, 0.062));
+  const kingPillowGeo = track(new RoundedBoxGeometry(0.76, 0.155, 0.44, 6, 0.062));
   const accentPillowGeo = track(new RoundedBoxGeometry(0.56, 0.135, 0.32, 6, 0.052));
 
-  for (const side of [-1, 1]) {
-    const px = side * 0.44;
-    const backPillow = enableShadows(new THREE.Mesh(kingPillowGeo, sheetMat));
-    backPillow.position.set(px, localY(sleepingTopY + 0.072), localZ(zCavityStart + 0.24));
-    backPillow.rotation.x = -0.26;
-    beddingGroup.add(backPillow);
-
-    const frontPillow = enableShadows(new THREE.Mesh(accentPillowGeo, throwMat));
-    frontPillow.position.set(px, localY(sleepingTopY + 0.062), localZ(zCavityStart + 0.47));
-    frontPillow.rotation.x = -0.18;
-    beddingGroup.add(frontPillow);
-  }
-
-  liftDeckGroup.add(beddingGroup);
-  structureGroup.add(liftDeckGroup);
-
-  // ===========================================================================
-  // 6. TELESCOPING TWIN 1200N HYDRAULIC GAS STRUTS (LEFT & RIGHT)
-  // ===========================================================================
-  const cylLen = 0.38;
-  const rodLen = 0.38;
-  // Orient cylinder & rod along +Z so .lookAt() aims them directly at opposite ball stud!
-  const gasCylinderGeo = track(new THREE.CylinderGeometry(0.012, 0.012, cylLen, 16));
+  // Rigid-body telescoping 650N Gas Pistons (2 per wing = 4 total)
+  const cylLen = 0.33;
+  const rodLen = 0.33;
+  const gasCylinderGeo = track(new THREE.CylinderGeometry(0.011, 0.011, cylLen, 16));
   gasCylinderGeo.rotateX(Math.PI / 2);
   gasCylinderGeo.translate(0, 0, cylLen / 2);
 
-  const gasRodGeo = track(new THREE.CylinderGeometry(0.006, 0.006, rodLen, 14));
+  const gasRodGeo = track(new THREE.CylinderGeometry(0.0055, 0.0055, rodLen, 14));
   gasRodGeo.rotateX(Math.PI / 2);
   gasRodGeo.translate(0, 0, rodLen / 2);
 
-  const bracketGeo = track(new RoundedBoxGeometry(0.01, 0.036, 0.075, 2, 0.002));
-  const ballStudGeo = track(new THREE.SphereGeometry(0.009, 14, 14));
+  const bracketGeo = track(new RoundedBoxGeometry(0.068, 0.034, 0.01, 2, 0.002));
+  const ballStudGeo = track(new THREE.SphereGeometry(0.0085, 14, 14));
 
-  interface StrutRig {
+  interface WingPistonRig {
+    side: -1 | 1;
     lowerWorld: THREE.Vector3;
     upperAnchor: THREE.Object3D;
     cylinderMesh: THREE.Mesh;
     rodMesh: THREE.Mesh;
   }
-  const strutRigs: StrutRig[] = [];
+  const pistonRigs: WingPistonRig[] = [];
 
-  for (const sx of [-1, 1]) {
-    const strutX = sx * (cavityW / 2 - 0.022);
-    const lowerPos = new THREE.Vector3(strutX, clearanceY + 0.068, zCavityStart + 0.36);
+  const buildWingHalf = (side: -1 | 1, wingGroup: THREE.Group) => {
+    wingGroup.position.set(side * wingBasePivotX, wingBasePivotY, zCavityCenter);
 
-    const lowerBracket = new THREE.Mesh(bracketGeo, matteSteelMat);
-    lowerBracket.position.copy(lowerPos);
-    structureGroup.add(lowerBracket);
+    const localY = (worldY: number) => worldY - wingBasePivotY;
+    const localZ = (worldZ: number) => worldZ - zCavityCenter;
+    // Outward X inside wingGroup runs from 0 to side * wingWidth
+    const centerLocalX = side * (wingWidth / 2);
 
-    const lowerStud = new THREE.Mesh(ballStudGeo, brassMat);
-    lowerStud.position.copy(lowerPos);
-    structureGroup.add(lowerStud);
-
-    const upperAnchor = new THREE.Object3D();
-    upperAnchor.position.set(
-      sx * (carrierSpanX / 2 - carrierT - 0.008),
-      localY(slatTopY - carrierH * 0.65),
-      localZ(zCavityStart + 0.72)
+    // Inner hinge stile + Outer lift stile (BED-LFT-01)
+    const innerStile = tagPart(new THREE.Mesh(wingStileGeo, woodHorizontalMat), 'BED-LFT-01');
+    innerStile.position.set(
+      side * (wingStileT / 2),
+      localY(slatTopY - wingStileH / 2 - 0.002),
+      0
     );
-    liftDeckGroup.add(upperAnchor);
+    wingGroup.add(innerStile);
 
-    const upperStud = new THREE.Mesh(ballStudGeo, brassMat);
-    upperAnchor.add(upperStud);
+    const outerStile = tagPart(new THREE.Mesh(wingStileGeo, woodHorizontalMat), 'BED-LFT-01');
+    outerStile.position.set(
+      side * (wingWidth - wingStileT / 2),
+      localY(slatTopY - wingStileH / 2 - 0.002),
+      0
+    );
+    wingGroup.add(outerStile);
 
-    const cylinderMesh = enableShadows(new THREE.Mesh(gasCylinderGeo, matteSteelMat));
-    cylinderMesh.position.copy(lowerPos);
-    structureGroup.add(cylinderMesh);
+    // Front & Rear Wing Cross-Rails with Piston Mounts (BED-LFT-02)
+    for (const wz of [zCavityStart + 0.028, zCavityEnd - 0.028]) {
+      const wCross = tagPart(new THREE.Mesh(wingCrossGeo, woodHorizontalMat), 'BED-LFT-02');
+      wCross.position.set(
+        centerLocalX,
+        localY(slatTopY - wingStileH / 2 - 0.002),
+        localZ(wz)
+      );
+      wingGroup.add(wCross);
+    }
 
-    const rodMesh = enableShadows(new THREE.Mesh(gasRodGeo, chromeRodMat));
-    structureGroup.add(rodMesh);
+    // Side-edge saddle-leather lift pull strap (grabbed from left/right bedside!)
+    const pullLoop = enableShadows(new THREE.Mesh(sidePullLoopGeo, leatherStrapMat));
+    pullLoop.position.set(
+      side * (wingWidth - 0.008),
+      localY(slatTopY + 0.004),
+      localZ(zCavityCenter + 0.24)
+    );
+    wingGroup.add(pullLoop);
 
-    strutRigs.push({
-      lowerWorld: lowerPos,
-      upperAnchor,
-      cylinderMesh,
-      rodMesh,
-    });
-  }
+    // 14 Half-Span Hardwood Deck Slats on this Wing (BED-SUP-04)
+    const firstSlatZ = zCavityStart + 0.075;
+    const lastSlatZ = zCavityEnd - 0.075;
+    const slatStep = (lastSlatZ - firstSlatZ) / (dims.slatCount - 1);
+
+    for (let i = 0; i < dims.slatCount; i++) {
+      const slat = tagPart(new THREE.Mesh(halfSlatGeo, slatWoodMat), 'BED-SUP-04');
+      slat.position.set(
+        centerLocalX,
+        localY(slatTopY - slatT / 2),
+        localZ(firstSlatZ + i * slatStep)
+      );
+      wingGroup.add(slat);
+    }
+
+    // 2 Gas Pistons on this Wing (1 at Head End Wall + 1 at Foot End Wall)
+    for (const endSign of [-1, 1]) {
+      const pistonWorldZ =
+        endSign === -1 ? zCavityStart + 0.042 : zCavityEnd - 0.042;
+      const lowerPos = new THREE.Vector3(
+        side * 0.22,
+        clearanceY + 0.068,
+        pistonWorldZ
+      );
+
+      const lowerBracket = new THREE.Mesh(bracketGeo, matteSteelMat);
+      lowerBracket.position.copy(lowerPos);
+      structureGroup.add(lowerBracket);
+
+      const lowerStud = new THREE.Mesh(ballStudGeo, brassMat);
+      lowerStud.position.copy(lowerPos);
+      structureGroup.add(lowerStud);
+
+      const upperAnchor = new THREE.Object3D();
+      upperAnchor.position.set(
+        side * 0.54,
+        localY(slatTopY - wingStileH * 0.65),
+        localZ(pistonWorldZ)
+      );
+      wingGroup.add(upperAnchor);
+
+      const upperStud = new THREE.Mesh(ballStudGeo, brassMat);
+      upperAnchor.add(upperStud);
+
+      const cylinderMesh = enableShadows(new THREE.Mesh(gasCylinderGeo, matteSteelMat));
+      cylinderMesh.position.copy(lowerPos);
+      structureGroup.add(cylinderMesh);
+
+      const rodMesh = enableShadows(new THREE.Mesh(gasRodGeo, chromeRodMat));
+      structureGroup.add(rodMesh);
+
+      pistonRigs.push({
+        side,
+        lowerWorld: lowerPos,
+        upperAnchor,
+        cylinderMesh,
+        rodMesh,
+      });
+    }
+
+    // Tailored Split-King Half-Mattress, Duvet, Throw & Pillows riding on this Wing
+    const wingBedding = new THREE.Group();
+    wingBedding.visible = showBedding;
+    beddingMeshes.push(wingBedding);
+
+    const matCenterY = slatTopY + matH / 2;
+    const matLocalX = side * (halfMatW / 2 + 0.001);
+    const matMesh = enableShadows(new THREE.Mesh(halfMattressGeo, sheetMat));
+    matMesh.position.set(matLocalX, localY(matCenterY), 0);
+    wingBedding.add(matMesh);
+
+    const duvetWorldY =
+      platformTopY + (matH - mm(dims.mattressRecessDepthMm)) - duvetH * 0.42 + 0.022;
+    const duvetMesh = enableShadows(new THREE.Mesh(halfDuvetGeo, sheetMat));
+    duvetMesh.position.set(
+      side * (halfDuvetW / 2 + 0.001),
+      localY(duvetWorldY),
+      localZ(zCavityEnd - duvetL / 2 + 0.008)
+    );
+    wingBedding.add(duvetMesh);
+
+    const throwMesh = enableShadows(new THREE.Mesh(halfThrowGeo, throwMat));
+    throwMesh.position.set(
+      side * (halfThrowW / 2 + 0.001),
+      localY(duvetWorldY + 0.006),
+      localZ(zCavityEnd - throwL / 2 - 0.14)
+    );
+    wingBedding.add(throwMesh);
+
+    const sleepingTopY = slatTopY + matH;
+    const pillowLocalX = side * 0.435;
+    const backPillow = enableShadows(new THREE.Mesh(kingPillowGeo, sheetMat));
+    backPillow.position.set(
+      pillowLocalX,
+      localY(sleepingTopY + 0.072),
+      localZ(zCavityStart + 0.24)
+    );
+    backPillow.rotation.x = -0.26;
+    wingBedding.add(backPillow);
+
+    const frontPillow = enableShadows(new THREE.Mesh(accentPillowGeo, throwMat));
+    frontPillow.position.set(
+      pillowLocalX,
+      localY(sleepingTopY + 0.062),
+      localZ(zCavityStart + 0.47)
+    );
+    frontPillow.rotation.x = -0.18;
+    wingBedding.add(frontPillow);
+
+    wingGroup.add(wingBedding);
+    structureGroup.add(wingGroup);
+  };
+
+  buildWingHalf(-1, leftWingGroup);
+  buildWingHalf(1, rightWingGroup);
+
+  // Sync beddingGroup.visible proxy to both wing bedding sub-groups via onBeforeRender / setter
+  Object.defineProperty(beddingGroup, 'visible', {
+    get: () => beddingMeshes[0]?.visible ?? showBedding,
+    set: (v: boolean) => {
+      for (const bm of beddingMeshes) {
+        bm.visible = v;
+      }
+    },
+  });
 
   // ===========================================================================
-  // 7. THE "GARUD" WINGED RECLINED HEADBOARD ASSEMBLY
+  // 6. THE "GARUD" WINGED RECLINED HEADBOARD ASSEMBLY
   // ===========================================================================
   const headboardPivot = new THREE.Group();
   const hbBaseY = clearanceY;
@@ -701,36 +769,44 @@ export function buildKingBedModel(
   root.add(structureGroup);
 
   // ===========================================================================
-  // 8. LIVE HYDRAULIC KINEMATICS UPDATER (0 = closed, 1 = 36° open)
+  // 7. LIVE TWIN-WING ("GARUDA WINGS") KINEMATICS & 4 TELESCOPING PISTONS
   // ===========================================================================
   const tmpUpperLocal = new THREE.Vector3();
-  const maxLiftRad = THREE.MathUtils.degToRad(dims.hydraulicLiftAngleDeg || 36);
+  const maxWingRad = THREE.MathUtils.degToRad(dims.hydraulicLiftAngleDeg || 38);
 
-  const setLiftProgress = (rawProgress: number) => {
-    const t = Math.max(0, Math.min(1, rawProgress));
-    // Pantograph linkage shifts hinge gently +Z and +Y while tilting foot end upward (-X rotation)
-    liftDeckGroup.position.set(0, pivotBaseY + 0.045 * t, pivotBaseZ + 0.135 * t);
-    liftDeckGroup.rotation.x = -t * maxLiftRad;
+  const setWingLiftProgress = (rawLeft: number, rawRight?: number) => {
+    const tL = Math.max(0, Math.min(1, rawLeft));
+    const tR = Math.max(0, Math.min(1, rawRight ?? rawLeft));
+
+    // Pantograph hinge shifts gently outward & upward so both split mattresses form a clean V-wingspan!
+    leftWingGroup.position.set(
+      -(wingBasePivotX + 0.155 * tL),
+      wingBasePivotY + 0.055 * tL,
+      zCavityCenter
+    );
+    leftWingGroup.rotation.z = -tL * maxWingRad;
+
+    rightWingGroup.position.set(
+      wingBasePivotX + 0.155 * tR,
+      wingBasePivotY + 0.055 * tR,
+      zCavityCenter
+    );
+    rightWingGroup.rotation.z = tR * maxWingRad;
+
     root.updateMatrixWorld(true);
 
-    for (const rig of strutRigs) {
+    for (const rig of pistonRigs) {
       rig.upperAnchor.getWorldPosition(tmpUpperLocal);
-      // Convert world position into structureGroup local space (root/structureGroup are identity, safe either way)
       structureGroup.worldToLocal(tmpUpperLocal);
 
-      const dist = rig.lowerWorld.distanceTo(tmpUpperLocal);
-      const scaleLen = Math.min(1, (dist * 0.58) / cylLen);
-      rig.cylinderMesh.scale.set(1, 1, scaleLen);
-      rig.cylinderMesh.lookAt(
-        structureGroup.localToWorld(tmpUpperLocal.clone())
-      );
-
+      rig.cylinderMesh.lookAt(structureGroup.localToWorld(tmpUpperLocal.clone()));
       rig.rodMesh.position.copy(tmpUpperLocal);
-      rig.rodMesh.scale.set(1, 1, Math.min(1, (dist * 0.62) / rodLen));
-      rig.rodMesh.lookAt(
-        structureGroup.localToWorld(rig.lowerWorld.clone())
-      );
+      rig.rodMesh.lookAt(structureGroup.localToWorld(rig.lowerWorld.clone()));
     }
+  };
+
+  const setLiftProgress = (progress: number) => {
+    setWingLiftProgress(progress, progress);
   };
 
   setLiftProgress(initialLiftProgress);
@@ -740,7 +816,9 @@ export function buildKingBedModel(
     beddingGroup,
     vaultContentsGroup,
     structureGroup,
-    liftDeckGroup,
+    leftWingGroup,
+    rightWingGroup,
+    setWingLiftProgress,
     setLiftProgress,
     dispose: () => {
       for (const d of disposables) {

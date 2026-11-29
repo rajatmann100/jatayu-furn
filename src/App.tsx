@@ -339,10 +339,10 @@ export const App: React.FC = () => {
               <div>
                 <p className="font-mono text-[11px] text-[#78716C] uppercase">Built-In Storage</p>
                 <p className="mt-0.5 font-serif text-xl font-medium text-[#1C1917]">
-                  {d.storageVolumeLitres}L Hydraulic Vault
+                  2 Piston Wings · {d.storageVolumeLitres}L
                 </p>
                 <p className="text-xs text-[#57534E]">
-                  4 dust-sealed bays · fits suitcases, razais & pillows
+                  Center-hinged Left & Right halves · 4 dust-sealed bays
                 </p>
               </div>
               <div>
@@ -360,7 +360,7 @@ export const App: React.FC = () => {
                   100% Solid Timber
                 </p>
                 <p className="text-xs text-[#57534E]">
-                  Twin 1200N gas struts · 4 removable floor panels
+                  4 × 650N gas pistons · 4 removable floor panels
                 </p>
               </div>
             </div>

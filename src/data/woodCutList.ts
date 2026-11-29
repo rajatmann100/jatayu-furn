@@ -16,10 +16,12 @@ export function generateWoodenCutList(
     bedDims.underbedClearanceMm + bedDims.railHeightMm * 0.65 - legGlideMm
   ); // 280 mm
   const centerLegLen = Math.max(80, bedDims.underbedClearanceMm - legGlideMm); // 104 mm
-  const vaultDividerH = bedDims.railHeightMm - 75; // 195 mm
-  const crossDividerLen = Math.round((bedDims.cavityWidthMm - 28) / 2); // 904 mm
+  const vaultDividerH = bedDims.railHeightMm - 55; // 215 mm center hinge spine
+  const centerSpineThick = 42;
+  const crossDividerLen = Math.round((bedDims.cavityWidthMm - centerSpineThick) / 2); // 897 mm
   const floorPanelLen = Math.round((bedDims.cavityLengthMm - 26) / 2 - 6); // 975 mm
-  const floorPanelWid = Math.round((bedDims.cavityWidthMm - 28) / 2 - 8); // 896 mm
+  const floorPanelWid = Math.round((bedDims.cavityWidthMm - centerSpineThick) / 2 - 8); // 889 mm
+  const wingWidthMm = Math.round((bedDims.cavityWidthMm - centerSpineThick) / 2 - 6); // 891 mm
 
   const hbStileLen = bedDims.headboardHeightMm - bedDims.underbedClearanceMm; // 950 mm
   const hbCrownLen = bedDims.overallWidthMm + 24 * 2; // 1988 mm (24mm winged overhang each side)
@@ -96,32 +98,32 @@ export function generateWoodenCutList(
     },
 
     // =========================================================================
-    // SUB-ASSEMBLY 2: HYDRAULIC STORAGE VAULT & LIFT CARRIER
+    // SUB-ASSEMBLY 2: TWIN-WING PISTON STORAGE VAULT & LIFT FRAMES
     // =========================================================================
     {
       partCode: 'BED-VLT-01',
-      name: 'Vault Center Longitudinal Divider',
+      name: 'Center Hinge Spine & Vault Divider',
       subAssembly: 'bed_storage',
-      subAssemblyLabel: 'King Bed · Hydraulic Storage Vault',
+      subAssemblyLabel: 'King Bed · Twin-Wing Storage Vault',
       appliesTo: 'bed',
       qtyPerUnit: 1,
       lengthMm: bedDims.cavityLengthMm,
       widthMm: vaultDividerH,
-      thicknessMm: 28,
-      grainDirection: 'Horizontal Long-Grain',
+      thicknessMm: centerSpineThick,
+      grainDirection: 'Quarter/Rift-Sawn',
       joineryOperations:
-        'Center halving joint for cross-dividers + lower floor rabbet + EPDM top cushion strip',
+        'Top twin wing-hinge mortises + center cross-divider dado + lower floor rabbet',
       assemblyStep: 3,
     },
     {
       partCode: 'BED-VLT-02',
       name: 'Vault Transverse Cross-Dividers',
       subAssembly: 'bed_storage',
-      subAssemblyLabel: 'King Bed · Hydraulic Storage Vault',
+      subAssemblyLabel: 'King Bed · Twin-Wing Storage Vault',
       appliesTo: 'bed',
       qtyPerUnit: 2,
       lengthMm: crossDividerLen,
-      widthMm: vaultDividerH,
+      widthMm: vaultDividerH - 20,
       thicknessMm: 26,
       grainDirection: 'Horizontal Long-Grain',
       joineryOperations:
@@ -132,7 +134,7 @@ export function generateWoodenCutList(
       partCode: 'BED-VLT-03',
       name: 'Removable Vault Floor Panels',
       subAssembly: 'bed_storage',
-      subAssemblyLabel: 'King Bed · Hydraulic Storage Vault',
+      subAssemblyLabel: 'King Bed · Twin-Wing Storage Vault',
       appliesTo: 'bed',
       qtyPerUnit: 4,
       lengthMm: floorPanelLen,
@@ -146,32 +148,32 @@ export function generateWoodenCutList(
     },
     {
       partCode: 'BED-LFT-01',
-      name: 'Hydraulic Lift Carrier Side Stiles',
+      name: 'Wing Lift Longitudinal Stiles (2 Wings)',
       subAssembly: 'bed_storage',
-      subAssemblyLabel: 'King Bed · Hydraulic Storage Vault',
+      subAssemblyLabel: 'King Bed · Twin-Wing Storage Vault',
       appliesTo: 'bed',
-      qtyPerUnit: 2,
+      qtyPerUnit: 4,
       lengthMm: bedDims.cavityLengthMm - 20,
       widthMm: 54,
       thicknessMm: 32,
       grainDirection: 'Quarter/Rift-Sawn',
       joineryOperations:
-        '14 slat housing pockets + M8 gas-strut ball-stud plates + rear pivot hinge',
+        '2 inner hinge stiles + 2 outer lift stiles with 14 slat pockets & leather pull loops',
       assemblyStep: 4,
     },
     {
       partCode: 'BED-LFT-02',
-      name: 'Hydraulic Lift Carrier Cross-Rails',
+      name: 'Wing Lift End Cross-Rails (Piston Mounts)',
       subAssembly: 'bed_storage',
-      subAssemblyLabel: 'King Bed · Hydraulic Storage Vault',
+      subAssemblyLabel: 'King Bed · Twin-Wing Storage Vault',
       appliesTo: 'bed',
-      qtyPerUnit: 2,
-      lengthMm: bedDims.cavityWidthMm - 20,
+      qtyPerUnit: 4,
+      lengthMm: wingWidthMm - 64,
       widthMm: 54,
       thicknessMm: 32,
       grainDirection: 'Quarter/Rift-Sawn',
       joineryOperations:
-        'Corner Bridle tenons into carrier stiles + saddle-leather lift pull strap slot',
+        'Front & rear rails for Left & Right wings + M8 ball-stud plates for 4 gas pistons',
       assemblyStep: 4,
     },
 
@@ -212,17 +214,17 @@ export function generateWoodenCutList(
     },
     {
       partCode: 'BED-SUP-04',
-      name: 'Breathable Lift-Deck Hardwood Slats',
+      name: 'Half-Span Wing Deck Slats (14 per Wing)',
       subAssembly: 'bed_support',
-      subAssemblyLabel: 'King Bed · Legs & 14-Slat Deck',
+      subAssemblyLabel: 'King Bed · Legs & 28 Wing Slats',
       appliesTo: 'bed',
-      qtyPerUnit: bedDims.slatCount, // 14 pcs
-      lengthMm: bedDims.cavityWidthMm - 20,
+      qtyPerUnit: bedDims.slatCount * 2, // 28 pcs (14 Left Wing + 14 Right Wing)
+      lengthMm: wingWidthMm - 24,
       widthMm: bedDims.slatWidthMm,
       thicknessMm: bedDims.slatThicknessMm,
       grainDirection: 'Quarter/Rift-Sawn',
       joineryOperations:
-        'Captive dowel-pinned into hydraulic lift carrier so slats lift cleanly at 36°',
+        'Short 867 mm half-span slats mortised into Left & Right Garuda Wing lift frames',
       assemblyStep: 4,
     },
 

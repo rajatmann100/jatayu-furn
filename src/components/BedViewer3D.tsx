@@ -107,16 +107,19 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
   const labelRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const [showBedding, setShowBedding] = useState(true);
-  const [storageOpen, setStorageOpen] = useState(false);
+  const [wingMode, setWingMode] = useState<'closed' | 'both' | 'left' | 'right'>('closed');
   const [showAccessories, setShowAccessories] = useState(true);
   const [showDimensions, setShowDimensions] = useState(true);
   const [activePreset, setActivePreset] = useState<CameraPresetId>('hero');
   const [isExpanded, setIsExpanded] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
-  const storageTargetRef = useRef(0);
-  const storageCurrentRef = useRef(0);
-  storageTargetRef.current = storageOpen ? 1 : 0;
+  const leftTargetRef = useRef(0);
+  const rightTargetRef = useRef(0);
+  const leftCurrentRef = useRef(0);
+  const rightCurrentRef = useRef(0);
+  leftTargetRef.current = wingMode === 'both' || wingMode === 'left' ? 1 : 0;
+  rightTargetRef.current = wingMode === 'both' || wingMode === 'right' ? 1 : 0;
 
   // Refs holding live Three.js objects
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -277,13 +280,25 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
       }
 
       if (suiteModelRef.current) {
-        const diff = storageTargetRef.current - storageCurrentRef.current;
-        if (Math.abs(diff) > 0.001) {
-          storageCurrentRef.current += diff * 0.08;
-          suiteModelRef.current.bed.setLiftProgress(storageCurrentRef.current);
-        } else if (storageCurrentRef.current !== storageTargetRef.current) {
-          storageCurrentRef.current = storageTargetRef.current;
-          suiteModelRef.current.bed.setLiftProgress(storageCurrentRef.current);
+        const diffL = leftTargetRef.current - leftCurrentRef.current;
+        const diffR = rightTargetRef.current - rightCurrentRef.current;
+        if (Math.abs(diffL) > 0.001 || Math.abs(diffR) > 0.001) {
+          leftCurrentRef.current += diffL * 0.085;
+          rightCurrentRef.current += diffR * 0.085;
+          suiteModelRef.current.bed.setWingLiftProgress(
+            leftCurrentRef.current,
+            rightCurrentRef.current
+          );
+        } else if (
+          leftCurrentRef.current !== leftTargetRef.current ||
+          rightCurrentRef.current !== rightTargetRef.current
+        ) {
+          leftCurrentRef.current = leftTargetRef.current;
+          rightCurrentRef.current = rightTargetRef.current;
+          suiteModelRef.current.bed.setWingLiftProgress(
+            leftCurrentRef.current,
+            rightCurrentRef.current
+          );
         }
       }
 
@@ -377,8 +392,9 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
       showBedding,
       suiteConfig,
       true,
-      storageCurrentRef.current
+      0
     );
+    built.bed.setWingLiftProgress(leftCurrentRef.current, rightCurrentRef.current);
     built.sideTables.accessoriesGroup.visible = showAccessories;
     scene.add(built.root);
     suiteModelRef.current = built;
@@ -412,7 +428,7 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
     if (!preset) return;
     setActivePreset(presetId);
     if (presetId === 'storage') {
-      setStorageOpen(true);
+      setWingMode('both');
     }
     cameraTweenRef.current.targetPos.set(...preset.position);
     cameraTweenRef.current.targetLook.set(...preset.target);
@@ -610,29 +626,39 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
 
         {/* Floating Inspection Toggles (Top-Right inside Canvas) */}
         <div className="absolute top-3 right-3 z-10 flex flex-col items-end gap-1.5 sm:flex-row">
-          <button
-            type="button"
-            onClick={() => {
-              setStorageOpen((prev) => {
-                const next = !prev;
-                if (next) {
-                  cameraTweenRef.current.targetPos.set(2.35, 1.68, 2.55);
-                  cameraTweenRef.current.targetLook.set(0, 0.45, 0.05);
-                  cameraTweenRef.current.active = true;
-                  setActivePreset('storage');
-                }
-                return next;
-              });
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-md transition ${
-              storageOpen
-                ? 'border-amber-900 bg-amber-900 text-[#FAF8F5]'
-                : 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5] hover:bg-[#312C28]'
-            }`}
-          >
-            <Archive className="h-3.5 w-3.5" />
-            <span>{storageOpen ? 'Close Vault' : 'Lift Storage Vault'}</span>
-          </button>
+          {/* Garuda Twin-Wing Piston Controls: Closed / Left / Right / Both */}
+          <div className="inline-flex items-center gap-0.5 rounded-full border border-[#1C1917]/20 bg-[#FAF8F5]/95 p-1 shadow-sm backdrop-blur-md">
+            <Archive className="mr-1 ml-2 h-3.5 w-3.5 text-[#1C1917]" />
+            {(
+              [
+                { id: 'closed', label: 'Closed' },
+                { id: 'left', label: 'Left Wing' },
+                { id: 'right', label: 'Right Wing' },
+                { id: 'both', label: 'Both Wings' },
+              ] as const
+            ).map((wOpt) => (
+              <button
+                key={wOpt.id}
+                type="button"
+                onClick={() => {
+                  setWingMode(wOpt.id);
+                  if (wOpt.id !== 'closed') {
+                    cameraTweenRef.current.targetPos.set(2.58, 1.56, 2.75);
+                    cameraTweenRef.current.targetLook.set(0, 0.48, 0);
+                    cameraTweenRef.current.active = true;
+                    setActivePreset('storage');
+                  }
+                }}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                  wingMode === wOpt.id
+                    ? 'bg-[#1C1917] text-[#FAF8F5]'
+                    : 'text-[#44403C] hover:bg-[#ECE6DD]'
+                }`}
+              >
+                {wOpt.label}
+              </button>
+            ))}
+          </div>
 
           {suiteConfig !== 'none' && (
             <button

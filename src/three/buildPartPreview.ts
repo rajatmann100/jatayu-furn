@@ -283,6 +283,13 @@ export function buildIsolatedWoodenPart(
       root.add(stud);
     }
 
+    if (code === 'BED-LFT-02') {
+      // Brass gas-piston ball-stud mounted on wing end cross-rail
+      const stud = new THREE.Mesh(new THREE.SphereGeometry(0.009, 14, 14), brassMat);
+      stud.position.set(boxX * 0.12, boxY * 0.38, boxZ / 2 + 0.008);
+      root.add(stud);
+    }
+
     if (code === 'NST-CAS-04') {
       // CNC milled bedside charging cable oval slot
       const slotGeo = track(new RoundedBoxGeometry(0.085, 0.024, boxZ + 0.003, 4, 0.01));

@@ -5,12 +5,12 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
   editionNumber: 'Edition 01',
   collectionName: 'Prithvi Architectural Series',
   name: 'The Garud King Bed',
-  subtitle: 'Solid Hardwood Hydraulic Storage Bed + Matched Garud Bedside Tables',
+  subtitle: 'Solid Hardwood Twin-Wing Piston Storage Bed + Matched Garud Bedside Tables',
   category: 'Bedroom Architecture',
   summary:
-    'Solid-timber King bed with a 760L 4-bay hydraulic lift-up storage vault and 110 mm sweeper/robot-vac floor clearance—paired with matched Garud Bedside Tables sharing the exact same shadow datum.',
+    'Solid-timber King bed with 2 center-hinged "Garuda Wing" piston-assisted lifting halves over a 760L 4-bay storage vault and 110 mm sweeper clearance—paired with matched Garud Bedside Tables.',
   story:
-    'Named after Jatayu’s poised wingspan, the Garud King Suite conceals a dust-sealed 760-litre 4-quadrant solid-wood storage vault—sized for winter razais, spare pillows, and travel luggage—while floating 110 mm off the floor so brooms, mops, and robot vacuums pass cleanly underneath.',
+    'True to Jatayu’s wingspan, the Garud King Bed splits its deck along a central solid-wood spine into two independent piston-assisted wings. Lift just the Left Wing, Right Wing, or both at 38° to access 760 litres of dust-sealed storage while keeping 110 mm open floor clearance underneath.',
   dimensionsMm: {
     overallLengthMm: 2158,
     overallWidthMm: 1940,
@@ -38,7 +38,7 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
     legBottomWidthMm: 44,
     storageInternalDepthMm: 210, // 8.3" clear height above solid T&G floor boards
     storageVolumeLitres: 760, // 4 organized dust-sealed compartments
-    hydraulicLiftAngleDeg: 36, // Twin 1200N gas-strut assisted lift
+    hydraulicLiftAngleDeg: 38, // 2 center-hinged Garuda Wing halves × 2 gas pistons each (4 total)
   },
   companionSideTable: {
     name: 'The Garud Bedside Table',
@@ -180,9 +180,9 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
     {
       id: 'render-structure',
       angleKey: 'structure',
-      title: 'Hydraulic Lift-Up 760L 4-Bay Storage Vault',
-      caption: 'Twin 1200N gas struts lift the 14-slat hardwood deck effortlessly—without touching the side tables—to reveal 4 dust-sealed compartments.',
-      cameraSpec: '35mm Open Vault Isometric · Workshop Light',
+      title: 'Twin "Garuda Wing" Piston Halves & 760L 4-Bay Vault',
+      caption: 'Two independent center-hinged solid-wood wings open outward from each side on 4 gas pistons (2 per half) to reveal 4 dust-sealed compartments.',
+      cameraSpec: '35mm Open Twin-Wing Isometric · Workshop Light',
       srcByFinish: {
         light: '/renders/king-bed-structure-light.png',
         dark: '/renders/king-bed-structure-dark.png',
@@ -192,24 +192,24 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
   engineeringSpecs: {
     structure: [
       {
-        label: 'Hydraulic Storage Vault',
-        value: '760-Litre 4-quadrant dust-sealed solid hardwood vault (210 mm internal depth)',
-        detail: 'Twin 1200N soft-assist gas struts lift mattress & slats at 36°—zero side-table interference',
+        label: 'Twin "Garuda Wing" Piston Lift',
+        value: '2 independent center-hinged halves supported by 4 × 650N gas pistons (2 per wing)',
+        detail: 'Half the lifting weight per side—open Left, Right, or both wings from beside the bed',
       },
       {
-        label: 'Sweeper & Robot-Vac Clearance',
-        value: '110 mm (4.3") clear open floor height + 4 removable solid-wood floor panels',
-        detail: 'Allows daily jhadu/mopping & robot vacuums underneath without sacrificing storage capacity',
+        label: '760L 4-Quadrant Solid Vault',
+        value: 'Dust-sealed 210 mm deep vault + 110 mm (4.3") sweeper/robot-vac floor clearance',
+        detail: '4 removable solid hardwood floor panels with flush brass finger-lift rings',
       },
       {
-        label: 'Hinged 14-Slat Lift Deck',
-        value: '14 × solid hardwood slats (72 × 20 mm) mortised into rigid timber lift carrier',
-        detail: 'Breathable 72 mm spacing prevents mattress moisture buildup above the storage vault',
+        label: '28 Half-Span Wing Slats',
+        value: '28 × solid hardwood slats (14 per wing · 868 × 72 × 20 mm) in rigid wing frames',
+        detail: 'Short 868 mm half-span slats eliminate mid-span flex while keeping mattress ventilated',
       },
       {
         label: 'Static Load Rating',
-        value: '520 kg (1,146 lbs) sleeping + 160 kg internal vault load capacity',
-        detail: 'Cruciform (+) solid-wood vault dividers + 2 center floor leveling legs prevent sag',
+        value: '540 kg (1,190 lbs) sleeping + 160 kg internal vault load capacity',
+        detail: '42 mm solid center hinge spine + 2 center floor leveling legs prevent sag',
       },
     ],
     materialsAndCraft: [
