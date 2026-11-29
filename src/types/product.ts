@@ -4,6 +4,8 @@ export type MeasurementUnit = 'in' | 'cm' | 'mm';
 
 export type CommerceMode = 'brochure' | 'instagram_shop' | 'direct_checkout';
 
+export type SideTableConfig = 'pair' | 'single' | 'none';
+
 export interface FinishVariant {
   id: FinishId;
   name: string;
@@ -25,16 +27,31 @@ export interface FinishVariant {
   throwHex: string;
   brassHex: string;
   sku: string;
+  sideTableSku: string;
   metaRetailerItemId: string;
 }
 
 export interface RenderedPhoto {
   id: string;
-  angleKey: 'hero' | 'headboard' | 'profile' | 'structure';
+  angleKey: 'hero' | 'sidetable' | 'headboard' | 'profile' | 'structure';
   title: string;
   caption: string;
   cameraSpec: string;
   srcByFinish: Record<FinishId, string>;
+}
+
+export interface SideTableDimensionsMm {
+  widthMm: number;
+  depthMm: number;
+  heightMm: number;
+  trayLipHeightMm: number;
+  drawerCaseHeightMm: number;
+  lowerShelfHeightMm: number; // Matches bed underbedClearanceMm (190mm) for continuous shadow datum!
+  legTopWidthMm: number;
+  legBottomWidthMm: number;
+  bedsideGapMm: number;
+  totalSuiteWidthSingleMm: number;
+  totalSuiteWidthPairMm: number;
 }
 
 export interface BedDimensionsMm {
@@ -70,6 +87,20 @@ export interface SpecItem {
   detail?: string;
 }
 
+export interface CompanionSideTableSpec {
+  name: string;
+  subtitle: string;
+  summary: string;
+  dimensionsMm: SideTableDimensionsMm;
+  singlePriceINR: number;
+  pairPriceINR: number;
+  weightKg: {
+    light: number;
+    dark: number;
+  };
+  specs: SpecItem[];
+}
+
 export interface ProductBrochureSpec {
   id: string;
   editionNumber: string;
@@ -80,6 +111,7 @@ export interface ProductBrochureSpec {
   summary: string;
   story: string;
   dimensionsMm: BedDimensionsMm;
+  companionSideTable: CompanionSideTableSpec;
   finishes: Record<FinishId, FinishVariant>;
   renderedPhotos: RenderedPhoto[];
   engineeringSpecs: {

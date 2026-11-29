@@ -2,18 +2,21 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { KING_BED_SPEC } from '../data/kingBedSpec';
-import { FinishId } from '../types/product';
-import { buildKingBedModel } from './buildKingBed';
+import { FinishId, SideTableConfig } from '../types/product';
+import { composeBedroomSuite } from './composeBedroomSuite';
 import { createFabricBumpTexture } from './proceduralTextures';
 
 interface RenderShotSpec {
   filename: string;
   finish: FinishId;
   showBedding: boolean;
+  suiteConfig: SideTableConfig;
+  showAccessories: boolean;
   fov: number;
   cameraPos: [number, number, number];
   lookAt: [number, number, number];
   sunPos: [number, number, number];
+  shadowSpan?: number;
 }
 
 const STUDIO_SHOTS: RenderShotSpec[] = (['light', 'dark'] as FinishId[]).flatMap((finish) => [
@@ -21,37 +24,61 @@ const STUDIO_SHOTS: RenderShotSpec[] = (['light', 'dark'] as FinishId[]).flatMap
     filename: `king-bed-hero-${finish}.png`,
     finish,
     showBedding: true,
-    fov: 33,
-    cameraPos: [2.42, 1.38, 2.86],
-    lookAt: [-0.06, 0.46, -0.14],
+    suiteConfig: 'pair',
+    showAccessories: true,
+    fov: 34,
+    cameraPos: [2.88, 1.42, 3.12],
+    lookAt: [-0.04, 0.46, -0.1],
     sunPos: [3.8, 4.2, 2.6],
+    shadowSpan: 3.6,
+  },
+  {
+    filename: `king-bed-sidetable-${finish}.png`,
+    finish,
+    showBedding: true,
+    suiteConfig: 'pair',
+    showAccessories: true,
+    fov: 32,
+    cameraPos: [-1.38, 0.86, 0.38],
+    lookAt: [-1.28, 0.56, -0.8],
+    sunPos: [2.6, 3.6, 2.4],
+    shadowSpan: 2.4,
   },
   {
     filename: `king-bed-headboard-${finish}.png`,
     finish,
     showBedding: true,
+    suiteConfig: 'pair',
+    showAccessories: false,
     fov: 28,
     cameraPos: [1.18, 1.06, 0.62],
     lookAt: [0.42, 0.74, -0.96],
     sunPos: [2.9, 3.3, 2.2],
+    shadowSpan: 3.2,
   },
   {
     filename: `king-bed-profile-${finish}.png`,
     finish,
     showBedding: true,
-    fov: 30,
-    cameraPos: [2.85, 0.62, 1.25],
-    lookAt: [0.18, 0.34, 0.18],
+    suiteConfig: 'pair',
+    showAccessories: true,
+    fov: 31,
+    cameraPos: [3.25, 0.64, 1.28],
+    lookAt: [0.12, 0.34, 0.16],
     sunPos: [3.4, 3.8, 2.9],
+    shadowSpan: 3.6,
   },
   {
     filename: `king-bed-structure-${finish}.png`,
     finish,
     showBedding: false,
-    fov: 35,
-    cameraPos: [2.15, 1.68, 2.48],
+    suiteConfig: 'pair',
+    showAccessories: false,
+    fov: 36,
+    cameraPos: [2.35, 1.72, 2.62],
     lookAt: [0, 0.36, -0.1],
     sunPos: [3.2, 4.6, 2.5],
+    shadowSpan: 3.6,
   },
 ]);
 
@@ -73,7 +100,6 @@ function createPlasterWallTexture(isDarkVariant: boolean): THREE.CanvasTexture {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle Venetian limewash clouds
   for (let i = 0; i < 120; i++) {
     const x = (Math.sin(i * 91.7) * 0.5 + 0.5) * size;
     const y = (Math.cos(i * 47.3) * 0.5 + 0.5) * size;
@@ -127,7 +153,6 @@ export async function generateAllStudioRenders(
     scene.environment = envRT.texture;
     scene.environmentIntensity = 0.58;
 
-    // Architectural Studio Set: Plaster Wall, Baseboard, Travertine Floor, Woven Rug & Side Plinth
     const wallTex = createPlasterWallTexture(isDark);
     const wallMat = new THREE.MeshStandardMaterial({
       map: wallTex,
@@ -135,18 +160,17 @@ export async function generateAllStudioRenders(
       metalness: 0.0,
     });
 
-    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(9, 5), wallMat);
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), wallMat);
     backWall.position.set(0, 2.4, -1.16);
     backWall.receiveShadow = true;
     scene.add(backWall);
 
-    const sideWall = new THREE.Mesh(new THREE.PlaneGeometry(8, 5), wallMat);
+    const sideWall = new THREE.Mesh(new THREE.PlaneGeometry(9, 5), wallMat);
     sideWall.rotation.y = Math.PI / 2;
-    sideWall.position.set(-2.35, 2.4, 1.5);
+    sideWall.position.set(-3.1, 2.4, 1.5);
     sideWall.receiveShadow = true;
     scene.add(sideWall);
 
-    // Subtle architectural wall panel reveal behind headboard
     const panelFrameMat = new THREE.MeshStandardMaterial({
       color: isDark ? '#D8CFC2' : '#D3C7B7',
       roughness: 0.88,
@@ -156,7 +180,6 @@ export async function generateAllStudioRenders(
     wallReveal.receiveShadow = true;
     scene.add(wallReveal);
 
-    // Minimalist framed relief art above headboard
     const artFrameMat = new THREE.MeshStandardMaterial({
       color: isDark ? '#3B281C' : '#CBB393',
       roughness: 0.55,
@@ -174,18 +197,16 @@ export async function generateAllStudioRenders(
     artCanvas.position.set(0, 1.62, -1.108);
     scene.add(artCanvas);
 
-    // Warm Limestone / Travertine Studio Floor
     const floorMat = new THREE.MeshStandardMaterial({
       color: isDark ? '#D8D0C4' : '#CFC5B7',
       roughness: 0.78,
       metalness: 0.02,
     });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), floorMat);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Large Woven Bouclé / Jute Area Rug under Bed
     const rugMat = new THREE.MeshPhysicalMaterial({
       color: isDark ? '#E9E3D9' : '#EFECE6',
       bumpMap: rugBump,
@@ -193,68 +214,37 @@ export async function generateAllStudioRenders(
       roughness: 0.94,
       sheen: 0.25,
     });
-    const rug = new THREE.Mesh(new RoundedBoxGeometry(2.78, 0.014, 2.75, 3, 0.005), rugMat);
+    const rugW = shot.suiteConfig === 'pair' ? 3.65 : 2.78;
+    const rug = new THREE.Mesh(new RoundedBoxGeometry(rugW, 0.014, 2.75, 3, 0.005), rugMat);
     rug.position.set(0, 0.007, 0.16);
     rug.receiveShadow = true;
     scene.add(rug);
 
-    // Architectural Bedside Plinth & Alabaster Lamp on Left (-X)
-    const plinthMat = new THREE.MeshStandardMaterial({
-      color: isDark ? '#3F291B' : '#D5BE9E',
-      roughness: 0.54,
-    });
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.44, 36), plinthMat);
-    plinth.position.set(-1.32, 0.22, -0.82);
-    plinth.castShadow = true;
-    plinth.receiveShadow = true;
-    scene.add(plinth);
-
-    const lampBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.065, 0.075, 0.14, 24),
-      new THREE.MeshStandardMaterial({ color: '#C2A066', roughness: 0.32, metalness: 0.82 })
-    );
-    lampBase.position.set(-1.32, 0.51, -0.82);
-    lampBase.castShadow = true;
-    scene.add(lampBase);
-
-    const lampGlobe = new THREE.Mesh(
-      new THREE.SphereGeometry(0.105, 32, 32),
-      new THREE.MeshStandardMaterial({
-        color: '#FFF8EB',
-        emissive: new THREE.Color('#FFE4B8'),
-        emissiveIntensity: 0.85,
-        roughness: 0.35,
-      })
-    );
-    lampGlobe.position.set(-1.32, 0.64, -0.82);
-    scene.add(lampGlobe);
-
-    const warmLampGlow = new THREE.PointLight('#FFE2B0', 0.55, 2.8);
-    warmLampGlow.position.set(-1.32, 0.72, -0.78);
-    scene.add(warmLampGlow);
-
-    // Add exact 1:1 Garud King Bed Model
-    const bed = buildKingBedModel(
+    const suite = composeBedroomSuite(
       KING_BED_SPEC.dimensionsMm,
+      KING_BED_SPEC.companionSideTable.dimensionsMm,
       KING_BED_SPEC.finishes[shot.finish],
-      shot.showBedding
+      shot.showBedding,
+      shot.suiteConfig,
+      shot.showAccessories
     );
-    scene.add(bed.root);
+    scene.add(suite.root);
 
-    // Studio Sunlight + Fill Lighting
     const hemi = new THREE.HemisphereLight('#FFFDF8', '#C9BFAEE0', 0.52);
     scene.add(hemi);
+
+    const shadowSpan = shot.shadowSpan ?? 2.8;
 
     const sun = new THREE.DirectionalLight('#FFF3E0', 2.15);
     sun.position.set(...shot.sunPos);
     sun.castShadow = true;
     sun.shadow.mapSize.set(4096, 4096);
     sun.shadow.camera.near = 0.5;
-    sun.shadow.camera.far = 14;
-    sun.shadow.camera.left = -2.8;
-    sun.shadow.camera.right = 2.8;
-    sun.shadow.camera.top = 2.8;
-    sun.shadow.camera.bottom = -2.8;
+    sun.shadow.camera.far = 16;
+    sun.shadow.camera.left = -shadowSpan;
+    sun.shadow.camera.right = shadowSpan;
+    sun.shadow.camera.top = shadowSpan;
+    sun.shadow.camera.bottom = -shadowSpan;
     sun.shadow.bias = -0.0003;
     sun.shadow.normalBias = 0.012;
     scene.add(sun);
@@ -269,7 +259,6 @@ export async function generateAllStudioRenders(
 
     renderer.render(scene, camera);
 
-    // Apply subtle editorial post-grade vignette on 2D composite canvas
     const outCanvas = document.createElement('canvas');
     outCanvas.width = width;
     outCanvas.height = height;
@@ -299,7 +288,7 @@ export async function generateAllStudioRenders(
 
     savedFiles.push(shot.filename);
 
-    bed.dispose();
+    suite.dispose();
     wallTex.dispose();
     wallMat.dispose();
     floorMat.dispose();

@@ -1,17 +1,26 @@
 import React from 'react';
-import { BedDimensionsMm, MeasurementUnit } from '../types/product';
+import { BedDimensionsMm, MeasurementUnit, SideTableConfig, SideTableDimensionsMm } from '../types/product';
 import { formatLength } from '../utils/units';
 
 interface OrthographicBlueprintsProps {
   dims: BedDimensionsMm;
+  sideTableDims?: SideTableDimensionsMm;
+  suiteConfig?: SideTableConfig;
   unit: MeasurementUnit;
 }
 
 export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
   dims,
+  sideTableDims,
+  suiteConfig = 'none',
   unit,
 }) => {
   const f = (mm: number) => formatLength(mm, unit);
+
+  const bedScale = 224 / dims.overallWidthMm;
+  const tableWPx = sideTableDims ? sideTableDims.widthMm * bedScale : 0;
+  const tableDPx = sideTableDims ? Math.min(72, sideTableDims.depthMm * bedScale * 0.55) : 0;
+  const gapPx = sideTableDims ? sideTableDims.bedsideGapMm * bedScale : 0;
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -41,8 +50,41 @@ export const OrthographicBlueprints: React.FC<OrthographicBlueprintsProps> = ({
           <line x1="48" y1="20" x2="48" y2="44" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
           <line x1="272" y1="20" x2="272" y2="44" stroke="#78716C" strokeWidth="0.8" strokeDasharray="2 2" />
           <text x="160" y="18" textAnchor="middle" className="fill-[#1C1917] font-mono text-[10px] font-medium">
-            Overall W: {f(dims.overallWidthMm)}
+            {suiteConfig !== 'none' && sideTableDims
+              ? `Suite W: ${f(
+                  suiteConfig === 'pair'
+                    ? sideTableDims.totalSuiteWidthPairMm
+                    : sideTableDims.totalSuiteWidthSingleMm
+                )}`
+              : `Overall W: ${f(dims.overallWidthMm)}`}
           </text>
+
+          {suiteConfig !== 'none' && sideTableDims && tableWPx > 0 && (
+            <>
+              <rect
+                x={48 - gapPx - tableWPx}
+                y={78}
+                width={tableWPx}
+                height={tableDPx}
+                rx="2"
+                fill="#DFD6C8"
+                stroke="#1C1917"
+                strokeWidth="1"
+              />
+              {(suiteConfig === 'pair') && (
+                <rect
+                  x={272 + gapPx}
+                  y={78}
+                  width={tableWPx}
+                  height={tableDPx}
+                  rx="2"
+                  fill="#DFD6C8"
+                  stroke="#1C1917"
+                  strokeWidth="1"
+                />
+              )}
+            </>
+          )}
 
           {/* Winged Headboard Crown */}
           <rect x="42" y="46" width="236" height="16" rx="2" fill="#E7E0D5" stroke="#1C1917" strokeWidth="1.4" />

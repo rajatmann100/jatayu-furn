@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Compass,
   FileText,
+  Hammer,
   Instagram,
   Layers,
   Printer,
@@ -11,12 +12,14 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { KING_BED_SPEC } from './data/kingBedSpec';
-import { FinishId, MeasurementUnit } from './types/product';
+import { generateWoodenCutList, getRequiredPartQty } from './data/woodCutList';
+import { FinishId, MeasurementUnit, SideTableConfig } from './types/product';
 import { formatDualLength, formatLength, formatPriceINR } from './utils/units';
 import { BedViewer3D } from './components/BedViewer3D';
 import { RenderedGallery } from './components/RenderedGallery';
 import { OrthographicBlueprints } from './components/OrthographicBlueprints';
 import { BrochureInquiryModal } from './components/BrochureInquiryModal';
+import { ProductionPartsTracker } from './components/ProductionPartsTracker';
 
 export const App: React.FC = () => {
   const product = KING_BED_SPEC;
@@ -30,7 +33,24 @@ export const App: React.FC = () => {
     return 'light';
   });
 
-  const [unit, setUnit] = useState<MeasurementUnit>('in');
+  const [activeTab, setActiveTab] = useState<'brochure' | 'production'>(() => {
+    if (typeof window !== 'undefined') {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam === 'production') return 'production';
+    }
+    return 'brochure';
+  });
+
+  const [unit, setUnit] = useState<MeasurementUnit>(() => {
+    if (
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('tab') === 'production'
+    ) {
+      return 'mm';
+    }
+    return 'in';
+  });
+  const [suiteConfig, setSuiteConfig] = useState<SideTableConfig>('pair');
   const [inquiryOpen, setInquiryOpen] = useState(false);
 
   // Dev-only automated studio render generator hook (?captureRenders=1)
@@ -64,8 +84,40 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleTabChange = (nextTab: 'brochure' | 'production') => {
+    setActiveTab(nextTab);
+    if (nextTab === 'production' && unit === 'in') {
+      setUnit('mm');
+    }
+    if (typeof window !== 'undefined' && !window.location.search.includes('captureRenders')) {
+      const url = new URL(window.location.href);
+      if (nextTab === 'production') {
+        url.searchParams.set('tab', 'production');
+      } else {
+        url.searchParams.delete('tab');
+      }
+      window.history.replaceState({}, '', url.toString());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const currentVariant = product.finishes[activeFinish];
   const d = product.dimensionsMm;
+  const st = product.companionSideTable;
+  const stDims = st.dimensionsMm;
+
+  const totalWoodPartsCount = generateWoodenCutList(d, stDims).reduce(
+    (sum, part) => sum + getRequiredPartQty(part, suiteConfig, 1),
+    0
+  );
+
+  const suitePriceINR =
+    product.commerce.indicativePriceINR +
+    (suiteConfig === 'single'
+      ? st.singlePriceINR
+      : suiteConfig === 'pair'
+        ? st.pairPriceINR
+        : 0);
 
   if (renderStatus) {
     return (
@@ -105,21 +157,60 @@ export const App: React.FC = () => {
             </div>
           </a>
 
-          {/* Section Links */}
-          <nav className="hidden items-center gap-7 text-sm text-[#44403C] md:flex">
-            <a href="#studio-3d" className="transition hover:text-[#1C1917]">
-              3D Design
-            </a>
-            <a href="#photographs" className="transition hover:text-[#1C1917]">
-              Photographs
-            </a>
-            <a href="#dimensions" className="transition hover:text-[#1C1917]">
-              Dimensions & CAD
-            </a>
-            <a href="#specifications" className="transition hover:text-[#1C1917]">
-              Specifications
-            </a>
-          </nav>
+          {/* Primary Mode Tabs + Section Links */}
+          <div className="hidden items-center gap-5 md:flex">
+            <div className="inline-flex rounded-full border border-[#DCD5CA] bg-[#EFEBE3] p-1">
+              <button
+                type="button"
+                onClick={() => handleTabChange('brochure')}
+                className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
+                  activeTab === 'brochure'
+                    ? 'bg-[#1C1917] text-[#FAF8F4] shadow-xs'
+                    : 'text-[#57534E] hover:text-[#1C1917]'
+                }`}
+              >
+                Brochure & 3D Studio
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange('production')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium transition ${
+                  activeTab === 'production'
+                    ? 'bg-[#1C1917] text-[#FAF8F4] shadow-xs'
+                    : 'text-[#57534E] hover:text-[#1C1917]'
+                }`}
+              >
+                <Hammer className="h-3 w-3" />
+                <span>Parts & Production</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
+                    activeTab === 'production'
+                      ? 'bg-white/20 text-[#FAF8F4]'
+                      : 'bg-[#DFD8CC] text-[#292524]'
+                  }`}
+                >
+                  {totalWoodPartsCount}
+                </span>
+              </button>
+            </div>
+
+            {activeTab === 'brochure' && (
+              <nav className="hidden items-center gap-5 text-xs font-medium text-[#57534E] xl:flex">
+                <a href="#studio-3d" className="transition hover:text-[#1C1917]">
+                  3D Design
+                </a>
+                <a href="#photographs" className="transition hover:text-[#1C1917]">
+                  Photographs
+                </a>
+                <a href="#dimensions" className="transition hover:text-[#1C1917]">
+                  Dimensions
+                </a>
+                <a href="#specifications" className="transition hover:text-[#1C1917]">
+                  Specs
+                </a>
+              </nav>
+            )}
+          </div>
 
           {/* Header Right Controls */}
           <div className="flex items-center gap-2.5">
@@ -175,20 +266,62 @@ export const App: React.FC = () => {
             <span>·</span>
             <span className="inline-flex items-center gap-1 text-amber-900">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-700" />
-              Brochure Mode
+              {activeTab === 'production' ? 'Workshop BOM Mode' : 'Brochure Mode'}
             </span>
           </div>
         </div>
 
+        {/* Mobile Mode Tab Switcher (< md) */}
+        <div className="no-print mb-6 grid grid-cols-2 gap-1.5 rounded-2xl border border-[#DCD5CA] bg-[#EFEBE3] p-1 md:hidden">
+          <button
+            type="button"
+            onClick={() => handleTabChange('brochure')}
+            className={`rounded-xl py-2 text-xs font-medium transition ${
+              activeTab === 'brochure'
+                ? 'bg-[#1C1917] text-[#FAF8F4] shadow-xs'
+                : 'text-[#57534E]'
+            }`}
+          >
+            Brochure & 3D Studio
+          </button>
+          <button
+            type="button"
+            onClick={() => handleTabChange('production')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-medium transition ${
+              activeTab === 'production'
+                ? 'bg-[#1C1917] text-[#FAF8F4] shadow-xs'
+                : 'text-[#57534E]'
+            }`}
+          >
+            <Hammer className="h-3.5 w-3.5" />
+            <span>Parts & Production ({totalWoodPartsCount})</span>
+          </button>
+        </div>
+
+        {activeTab === 'production' ? (
+          <ProductionPartsTracker
+            product={product}
+            activeFinish={activeFinish}
+            onFinishChange={handleFinishChange}
+            sideTableConfig={suiteConfig}
+            onSideTableConfigChange={setSuiteConfig}
+            unit={unit}
+            onUnitChange={setUnit}
+          />
+        ) : (
+          <>
         {/* HERO ATELIER: 3D Interactive Viewer + Product Brochure Configurator */}
         <section id="studio-3d" className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           {/* Left 8 Cols: Interactive 3D Three.js Viewer */}
           <div className="min-w-0 lg:col-span-8">
             <BedViewer3D
               dimensionsMm={product.dimensionsMm}
+              sideTableDims={stDims}
               finishes={product.finishes}
               activeFinish={activeFinish}
               onFinishChange={handleFinishChange}
+              suiteConfig={suiteConfig}
+              onSuiteConfigChange={setSuiteConfig}
               unit={unit}
               onUnitChange={setUnit}
             />
@@ -242,8 +375,15 @@ export const App: React.FC = () => {
                   Indicative Atelier Price
                 </span>
                 <span className="font-serif text-2xl font-semibold text-[#1C1917]">
-                  {formatPriceINR(product.commerce.indicativePriceINR)}
+                  {formatPriceINR(suitePriceINR)}
                 </span>
+                {suiteConfig !== 'none' && (
+                  <span className="mt-0.5 block font-mono text-[10px] text-[#78716C]">
+                    Bed {formatPriceINR(product.commerce.indicativePriceINR)} +{' '}
+                    {suiteConfig === 'pair' ? 'Pair' : '1×'}{' '}
+                    {formatPriceINR(suiteConfig === 'pair' ? st.pairPriceINR : st.singlePriceINR)} tables
+                  </span>
+                )}
               </div>
               <div className="text-right">
                 <span className="block font-mono text-[11px] font-medium text-[#292524]">
@@ -253,6 +393,53 @@ export const App: React.FC = () => {
                   {product.commerce.warrantyYears}-Year Structural Warranty
                 </span>
               </div>
+            </div>
+
+            {/* Bedroom Suite Configuration */}
+            <div className="mt-5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-medium text-[#1C1917] uppercase">
+                  Bedroom Suite Layout
+                </span>
+                <span className="font-mono text-[10px] text-[#78716C]">
+                  SKU {currentVariant.sideTableSku}
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { id: 'none' as SideTableConfig, label: 'Bed Only', sub: 'Frame only' },
+                    {
+                      id: 'single' as SideTableConfig,
+                      label: '+1 Table',
+                      sub: formatPriceINR(st.singlePriceINR),
+                    },
+                    {
+                      id: 'pair' as SideTableConfig,
+                      label: '+Pair',
+                      sub: formatPriceINR(st.pairPriceINR),
+                    },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSuiteConfig(opt.id)}
+                    className={`rounded-xl border px-2 py-2 text-center transition ${
+                      suiteConfig === opt.id
+                        ? 'border-[#1C1917] bg-[#F3EFE7] ring-1 ring-[#1C1917]'
+                        : 'border-[#E2DCD2] bg-white/70 hover:border-[#BDB5A8]'
+                    }`}
+                  >
+                    <p className="text-xs font-semibold text-[#1C1917]">{opt.label}</p>
+                    <p className="mt-0.5 font-mono text-[10px] text-[#78716C]">{opt.sub}</p>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] leading-snug text-[#57534E]">
+                {st.name}: {formatLength(stDims.widthMm, unit)} × {formatLength(stDims.depthMm, unit)} ×{' '}
+                {formatLength(stDims.heightMm, unit)} — {st.summary}
+              </p>
             </div>
 
             {/* Strictly Two Color Variations: 1 Light, 1 Dark */}
@@ -320,6 +507,14 @@ export const App: React.FC = () => {
                 <span className="font-medium text-[#1C1917]">Cushions:</span>{' '}
                 {currentVariant.upholsteryName}
               </p>
+              <button
+                type="button"
+                onClick={() => handleTabChange('production')}
+                className="no-print mt-1 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#1C1917] underline decoration-[#BDB5A8] underline-offset-4 transition hover:decoration-[#1C1917]"
+              >
+                <Hammer className="h-3 w-3" />
+                <span>Open {totalWoodPartsCount}-Part Millwork Cut-List & Production Tracker →</span>
+              </button>
             </div>
 
             {/* Primary Brochure CTAs (Commerce intentionally disconnected) */}
@@ -415,9 +610,24 @@ export const App: React.FC = () => {
                 note: 'Headboard to foot rail',
               },
               {
-                label: 'Overall Width',
-                value: formatDualLength(d.overallWidthMm, unit),
-                note: 'Outer rail to outer rail',
+                label: suiteConfig === 'none' ? 'Overall Width' : 'Suite Span',
+                value: formatDualLength(
+                  suiteConfig === 'pair'
+                    ? stDims.totalSuiteWidthPairMm
+                    : suiteConfig === 'single'
+                      ? stDims.totalSuiteWidthSingleMm
+                      : d.overallWidthMm,
+                  unit
+                ),
+                note:
+                  suiteConfig === 'none'
+                    ? 'Outer rail to outer rail'
+                    : `Bed + ${suiteConfig === 'pair' ? 'pair' : '1'} Garud nightstand(s)`,
+              },
+              {
+                label: 'Nightstand',
+                value: `${formatLength(stDims.widthMm, unit)} × ${formatLength(stDims.depthMm, unit)}`,
+                note: `${formatLength(stDims.heightMm, unit)} tray height · 190 mm shelf datum`,
               },
               {
                 label: 'King Mattress',
@@ -456,7 +666,12 @@ export const App: React.FC = () => {
           </div>
 
           {/* 3 Orthographic Blueprints */}
-          <OrthographicBlueprints dims={product.dimensionsMm} unit={unit} />
+          <OrthographicBlueprints
+            dims={product.dimensionsMm}
+            sideTableDims={stDims}
+            suiteConfig={suiteConfig}
+            unit={unit}
+          />
         </section>
 
         {/* SECTION 4: FULL ENGINEERING & MATERIAL SPECIFICATION SHEET */}
@@ -556,7 +771,34 @@ export const App: React.FC = () => {
               </dl>
             </div>
           </div>
+
+          <div className="mt-6 rounded-2xl border border-[#DFD9CE] bg-[#FAF8F4] p-6">
+            <div className="mb-4 flex flex-col gap-2 border-b border-[#E7E1D6] pb-3.5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="font-mono text-xs tracking-widest text-[#78716C] uppercase">
+                  Companion Piece · Matched Grain Batch
+                </span>
+                <h3 className="font-serif text-2xl font-medium text-[#1C1917]">{st.name}</h3>
+              </div>
+              <p className="font-mono text-xs text-[#57534E]">
+                {formatLength(stDims.widthMm, unit)} × {formatLength(stDims.depthMm, unit)} ×{' '}
+                {formatLength(stDims.heightMm, unit)} · Pair {formatPriceINR(st.pairPriceINR)}
+              </p>
+            </div>
+            <p className="text-sm text-[#57534E]">{st.subtitle}</p>
+            <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+              {st.specs.map((s) => (
+                <div key={s.label}>
+                  <dt className="font-mono text-xs font-medium text-[#1C1917] uppercase">{s.label}</dt>
+                  <dd className="mt-0.5 text-sm font-medium text-[#292524]">{s.value}</dd>
+                  {s.detail && <p className="mt-0.5 text-xs text-[#78716C]">{s.detail}</p>}
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
+          </>
+        )}
       </main>
 
       {/* Editorial Footer */}
@@ -608,7 +850,7 @@ export const App: React.FC = () => {
             onClick={() => setInquiryOpen(true)}
             className="flex-1 rounded-full bg-[#1C1917] px-4 py-2.5 text-center text-xs font-medium text-[#FAF8F4]"
           >
-            Brochure & Specs · {formatPriceINR(product.commerce.indicativePriceINR)}
+            Brochure & Specs · {formatPriceINR(suitePriceINR)}
           </button>
         </div>
       </div>

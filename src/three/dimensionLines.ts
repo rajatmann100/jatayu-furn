@@ -1,5 +1,9 @@
 import * as THREE from 'three';
-import { BedDimensionsMm } from '../types/product';
+import {
+  BedDimensionsMm,
+  SideTableConfig,
+  SideTableDimensionsMm,
+} from '../types/product';
 
 export interface DimensionAnchor {
   id: string;
@@ -11,7 +15,15 @@ export interface DimensionAnchor {
 
 const mm = (v: number) => v / 1000;
 
-export function buildDimensionLinesGroup(dims: BedDimensionsMm): {
+export interface DimensionLineOptions {
+  suiteConfig?: SideTableConfig;
+  tableDims?: SideTableDimensionsMm;
+}
+
+export function buildDimensionLinesGroup(
+  dims: BedDimensionsMm,
+  options: DimensionLineOptions = {}
+): {
   group: THREE.Group;
   anchors: DimensionAnchor[];
   dispose: () => void;
@@ -19,11 +31,22 @@ export function buildDimensionLinesGroup(dims: BedDimensionsMm): {
   const group = new THREE.Group();
   group.name = 'ArchitecturalDimensions';
 
+  const suiteConfig = options.suiteConfig ?? 'none';
+  const tableDims = options.tableDims;
+
   const overallW = mm(dims.overallWidthMm);
   const overallL = mm(dims.overallLengthMm);
   const headboardH = mm(dims.headboardHeightMm);
   const platformH = mm(dims.platformTopHeightMm);
   const clearanceH = mm(dims.underbedClearanceMm);
+
+  let suiteWidthMm = dims.overallWidthMm;
+  if (tableDims && suiteConfig === 'pair') {
+    suiteWidthMm = tableDims.totalSuiteWidthPairMm;
+  } else if (tableDims && suiteConfig === 'single') {
+    suiteWidthMm = tableDims.totalSuiteWidthSingleMm;
+  }
+  const suiteW = mm(suiteWidthMm);
 
   const lineMat = new THREE.LineBasicMaterial({
     color: new THREE.Color('#1C1917'),
@@ -46,23 +69,22 @@ export function buildDimensionLinesGroup(dims: BedDimensionsMm): {
     const dimA = a.clone().addScaledVector(extDir, extLen);
     const dimB = b.clone().addScaledVector(extDir, extLen);
 
-    // Extension lines
     points.push(aStart, aEnd, bStart, bEnd);
-    // Main dimension line
     points.push(dimA, dimB);
 
     return dimA.clone().lerp(dimB, 0.5);
   };
 
-  // 1. Overall Width along front foot rail floor
+  const useSuiteSpan = suiteConfig !== 'none' && tableDims;
+  const widthSpan = useSuiteSpan ? suiteW : overallW;
+
   const widthMid = addDimensionSegment(
-    new THREE.Vector3(-overallW / 2, 0.008, overallL / 2),
-    new THREE.Vector3(overallW / 2, 0.008, overallL / 2),
+    new THREE.Vector3(-widthSpan / 2, 0.008, overallL / 2),
+    new THREE.Vector3(widthSpan / 2, 0.008, overallL / 2),
     new THREE.Vector3(0, 0, 1),
-    0.22
+    useSuiteSpan ? 0.28 : 0.22
   );
 
-  // 2. Overall Length along right side floor
   const lengthMid = addDimensionSegment(
     new THREE.Vector3(overallW / 2, 0.008, -overallL / 2),
     new THREE.Vector3(overallW / 2, 0.008, overallL / 2),
@@ -70,7 +92,6 @@ export function buildDimensionLinesGroup(dims: BedDimensionsMm): {
     0.24
   );
 
-  // 3. Headboard Height on back-left
   const hbMid = addDimensionSegment(
     new THREE.Vector3(-overallW / 2, 0, -overallL / 2),
     new THREE.Vector3(-overallW / 2, headboardH, -overallL / 2),
@@ -78,7 +99,6 @@ export function buildDimensionLinesGroup(dims: BedDimensionsMm): {
     0.22
   );
 
-  // 4. Platform Height on front-left corner
   const platformMid = addDimensionSegment(
     new THREE.Vector3(-overallW / 2, 0, overallL / 2 - 0.12),
     new THREE.Vector3(-overallW / 2, platformH, overallL / 2 - 0.12),
@@ -86,7 +106,6 @@ export function buildDimensionLinesGroup(dims: BedDimensionsMm): {
     0.2
   );
 
-  // 5. Under-bed Clearance on front-right rail
   const clearanceMid = addDimensionSegment(
     new THREE.Vector3(overallW / 2, 0, overallL / 2 - 0.25),
     new THREE.Vector3(overallW / 2, clearanceH, overallL / 2 - 0.25),
@@ -94,15 +113,29 @@ export function buildDimensionLinesGroup(dims: BedDimensionsMm): {
     0.12
   );
 
+  let nightstandHMid: THREE.Vector3 | null = null;
+  if (useSuiteSpan && tableDims) {
+    const tableH = mm(tableDims.heightMm);
+    const sideCenterX =
+      mm(dims.overallWidthMm) / 2 + mm(tableDims.bedsideGapMm) + mm(tableDims.widthMm) / 2;
+    const sideCenterZ = -overallL / 2 + 0.045 + mm(tableDims.depthMm) / 2;
+    nightstandHMid = addDimensionSegment(
+      new THREE.Vector3(-sideCenterX, 0, sideCenterZ),
+      new THREE.Vector3(-sideCenterX, tableH, sideCenterZ),
+      new THREE.Vector3(-1, 0, 0),
+      0.14
+    );
+  }
+
   const geo = new THREE.BufferGeometry().setFromPoints(points);
   const lineSegments = new THREE.LineSegments(geo, lineMat);
   group.add(lineSegments);
 
   const anchors: DimensionAnchor[] = [
     {
-      id: 'overall-width',
-      labelKey: 'Width',
-      mmValue: dims.overallWidthMm,
+      id: useSuiteSpan ? 'suite-width' : 'overall-width',
+      labelKey: useSuiteSpan ? 'Suite W' : 'Width',
+      mmValue: suiteWidthMm,
       worldMidpoint: widthMid,
     },
     {
@@ -130,6 +163,24 @@ export function buildDimensionLinesGroup(dims: BedDimensionsMm): {
       worldMidpoint: clearanceMid,
     },
   ];
+
+  if (useSuiteSpan && tableDims) {
+    anchors.push({
+      id: 'overall-width',
+      labelKey: 'Bed W',
+      mmValue: dims.overallWidthMm,
+      worldMidpoint: new THREE.Vector3(0, 0.02, overallL / 2 + 0.14),
+    });
+  }
+
+  if (nightstandHMid && tableDims) {
+    anchors.push({
+      id: 'nightstand-height',
+      labelKey: 'Nightstand',
+      mmValue: tableDims.heightMm,
+      worldMidpoint: nightstandHMid,
+    });
+  }
 
   return {
     group,

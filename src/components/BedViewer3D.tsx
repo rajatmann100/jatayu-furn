@@ -17,12 +17,14 @@ import {
   FinishId,
   FinishVariant,
   MeasurementUnit,
+  SideTableConfig,
+  SideTableDimensionsMm,
 } from '../types/product';
-import { buildKingBedModel, BuiltKingBed } from '../three/buildKingBed';
+import { composeBedroomSuite, BuiltBedroomSuite } from '../three/composeBedroomSuite';
 import { buildDimensionLinesGroup, DimensionAnchor } from '../three/dimensionLines';
 import { formatLength } from '../utils/units';
 
-export type CameraPresetId = 'hero' | 'front' | 'side' | 'top' | 'joinery';
+export type CameraPresetId = 'hero' | 'front' | 'side' | 'top' | 'joinery' | 'bedside';
 
 interface CameraPreset {
   id: CameraPresetId;
@@ -35,7 +37,7 @@ const CAMERA_PRESETS: CameraPreset[] = [
   {
     id: 'hero',
     label: '3/4 Studio',
-    position: [2.45, 1.52, 2.75],
+    position: [2.82, 1.48, 3.05],
     target: [0, 0.42, -0.05],
   },
   {
@@ -62,22 +64,34 @@ const CAMERA_PRESETS: CameraPreset[] = [
     position: [0.01, 3.85, 0.35],
     target: [0, 0.3, 0],
   },
+  {
+    id: 'bedside',
+    label: 'Bedside',
+    position: [-1.42, 0.84, 0.52],
+    target: [-1.28, 0.56, -0.78],
+  },
 ];
 
 interface BedViewer3DProps {
   dimensionsMm: BedDimensionsMm;
+  sideTableDims: SideTableDimensionsMm;
   finishes: Record<FinishId, FinishVariant>;
   activeFinish: FinishId;
   onFinishChange: (finish: FinishId) => void;
+  suiteConfig: SideTableConfig;
+  onSuiteConfigChange: (config: SideTableConfig) => void;
   unit: MeasurementUnit;
   onUnitChange: (unit: MeasurementUnit) => void;
 }
 
 export const BedViewer3D: React.FC<BedViewer3DProps> = ({
   dimensionsMm,
+  sideTableDims,
   finishes,
   activeFinish,
   onFinishChange,
+  suiteConfig,
+  onSuiteConfigChange,
   unit,
   onUnitChange,
 }) => {
@@ -86,6 +100,7 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
   const labelRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const [showBedding, setShowBedding] = useState(true);
+  const [showAccessories, setShowAccessories] = useState(true);
   const [showDimensions, setShowDimensions] = useState(true);
   const [activePreset, setActivePreset] = useState<CameraPresetId>('hero');
   const [isExpanded, setIsExpanded] = useState(false);
@@ -95,8 +110,9 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
-  const bedModelRef = useRef<BuiltKingBed | null>(null);
+  const suiteModelRef = useRef<BuiltBedroomSuite | null>(null);
   const dimGroupRef = useRef<THREE.Group | null>(null);
+  const dimDisposeRef = useRef<(() => void) | null>(null);
   const anchorsRef = useRef<DimensionAnchor[]>([]);
   const cameraTweenRef = useRef<{
     active: boolean;
@@ -196,20 +212,13 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
     floorRing.position.y = 0.0005;
     scene.add(floorRing);
 
-    // Dimension lines
-    const builtDims = buildDimensionLinesGroup(dimensionsMm);
-    builtDims.group.visible = showDimensionsRef.current;
-    scene.add(builtDims.group);
-    dimGroupRef.current = builtDims.group;
-    anchorsRef.current = builtDims.anchors;
-
     // OrbitControls
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
     controls.target.set(...CAMERA_PRESETS[0].target);
     controls.minDistance = 1.25;
-    controls.maxDistance = 6.2;
+    controls.maxDistance = 8.5;
     controls.maxPolarAngle = Math.PI / 2 - 0.025; // Prevent going under studio floor
     controls.enablePan = true;
     controls.panSpeed = 0.6;
@@ -286,7 +295,7 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
       resizeObserver.disconnect();
       controls.removeEventListener('start', stopTween);
       controls.dispose();
-      builtDims.dispose();
+      dimDisposeRef.current?.();
       studioFloorGeo.dispose();
       studioFloorMat.dispose();
       ringGeo.dispose();
@@ -294,10 +303,10 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
       roomEnv.dispose();
       envRT.dispose();
       pmrem.dispose();
-      if (bedModelRef.current) {
-        scene.remove(bedModelRef.current.root);
-        bedModelRef.current.dispose();
-        bedModelRef.current = null;
+      if (suiteModelRef.current) {
+        scene.remove(suiteModelRef.current.root);
+        suiteModelRef.current.dispose();
+        suiteModelRef.current = null;
       }
       renderer.dispose();
       if (renderer.domElement.parentNode === mountEl) {
@@ -306,32 +315,65 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
     };
   }, [dimensionsMm]);
 
-  // Rebuild / update finish variant cleanly
+  // Rebuild architectural dimension lines when suite layout changes
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
 
-    if (bedModelRef.current) {
-      scene.remove(bedModelRef.current.root);
-      bedModelRef.current.dispose();
+    if (dimGroupRef.current) {
+      scene.remove(dimGroupRef.current);
+      dimDisposeRef.current?.();
+      dimGroupRef.current = null;
     }
 
-    const built = buildKingBedModel(
-      dimensionsMm,
-      finishes[activeFinish],
-      showBedding
-    );
-    scene.add(built.root);
-    bedModelRef.current = built;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeFinish, dimensionsMm, finishes]);
+    const builtDims = buildDimensionLinesGroup(dimensionsMm, {
+      suiteConfig,
+      tableDims: sideTableDims,
+    });
+    builtDims.group.visible = showDimensionsRef.current;
+    scene.add(builtDims.group);
+    dimGroupRef.current = builtDims.group;
+    anchorsRef.current = builtDims.anchors;
+    dimDisposeRef.current = builtDims.dispose;
+  }, [dimensionsMm, sideTableDims, suiteConfig]);
 
-  // Toggle bedding visibility instantaneously without rebuilding meshes
+  // Rebuild full bedroom suite (bed + companion nightstands)
   useEffect(() => {
-    if (bedModelRef.current) {
-      bedModelRef.current.beddingGroup.visible = showBedding;
+    const scene = sceneRef.current;
+    if (!scene) return;
+
+    if (suiteModelRef.current) {
+      scene.remove(suiteModelRef.current.root);
+      suiteModelRef.current.dispose();
+    }
+
+    const built = composeBedroomSuite(
+      dimensionsMm,
+      sideTableDims,
+      finishes[activeFinish],
+      showBedding,
+      suiteConfig,
+      true
+    );
+    built.sideTables.accessoriesGroup.visible = showAccessories;
+    scene.add(built.root);
+    suiteModelRef.current = built;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeFinish, dimensionsMm, sideTableDims, finishes, suiteConfig, showBedding]);
+
+  // Toggle bedding visibility without rebuilding meshes
+  useEffect(() => {
+    if (suiteModelRef.current) {
+      suiteModelRef.current.bed.beddingGroup.visible = showBedding;
     }
   }, [showBedding]);
+
+  // Toggle bedside styling props without rebuilding timber
+  useEffect(() => {
+    if (suiteModelRef.current) {
+      suiteModelRef.current.sideTables.accessoriesGroup.visible = showAccessories;
+    }
+  }, [showAccessories]);
 
   // Toggle 3D dimension lines visibility
   useEffect(() => {
@@ -350,18 +392,20 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
   };
 
   const handleExportGLB = () => {
-    if (!bedModelRef.current || isExporting) return;
+    if (!suiteModelRef.current || isExporting) return;
     setIsExporting(true);
     const exporter = new GLTFExporter();
+    const suiteSlug =
+      suiteConfig === 'none' ? 'bed' : suiteConfig === 'single' ? 'bed-plus-1' : 'bed-suite';
     exporter.parse(
-      bedModelRef.current.root,
+      suiteModelRef.current.root,
       (result) => {
         if (result instanceof ArrayBuffer) {
           const blob = new Blob([result], { type: 'model/gltf-binary' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `jatayu-garud-king-bed-${activeFinish}.glb`;
+          a.download = `jatayu-garud-king-${suiteSlug}-${activeFinish}.glb`;
           a.click();
           URL.revokeObjectURL(url);
         }
@@ -443,11 +487,34 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
         {/* Projected 3D Architectural Dimension Badges */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {[
-            { id: 'overall-width', label: 'W', mm: dimensionsMm.overallWidthMm },
+            {
+              id: suiteConfig !== 'none' ? 'suite-width' : 'overall-width',
+              label: suiteConfig !== 'none' ? 'Suite W' : 'W',
+              mm:
+                suiteConfig === 'pair'
+                  ? sideTableDims.totalSuiteWidthPairMm
+                  : suiteConfig === 'single'
+                    ? sideTableDims.totalSuiteWidthSingleMm
+                    : dimensionsMm.overallWidthMm,
+            },
             { id: 'overall-length', label: 'L', mm: dimensionsMm.overallLengthMm },
             { id: 'headboard-height', label: 'Headboard', mm: dimensionsMm.headboardHeightMm },
             { id: 'platform-height', label: 'Platform', mm: dimensionsMm.platformTopHeightMm },
             { id: 'clearance', label: 'Clearance', mm: dimensionsMm.underbedClearanceMm },
+            ...(suiteConfig !== 'none'
+              ? [
+                  {
+                    id: 'nightstand-height',
+                    label: 'Nightstand',
+                    mm: sideTableDims.heightMm,
+                  },
+                  {
+                    id: 'overall-width',
+                    label: 'Bed W',
+                    mm: dimensionsMm.overallWidthMm,
+                  },
+                ]
+              : []),
           ].map((item) => (
             <div
               key={item.id}
@@ -489,8 +556,46 @@ export const BedViewer3D: React.FC<BedViewer3DProps> = ({
           })}
         </div>
 
+        {/* Suite layout (none / single / pair) */}
+        <div className="absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-1 rounded-full border border-[#DCD5CA] bg-[#FAF8F5]/92 p-1 shadow-sm backdrop-blur-md">
+          {(
+            [
+              { id: 'none' as SideTableConfig, label: 'Bed Only' },
+              { id: 'single' as SideTableConfig, label: '+1 Table' },
+              { id: 'pair' as SideTableConfig, label: '+Pair' },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => onSuiteConfigChange(opt.id)}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                suiteConfig === opt.id
+                  ? 'bg-[#1C1917] text-[#FAF8F5]'
+                  : 'text-[#44403C] hover:bg-[#ECE6DD]'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
         {/* Floating Inspection Toggles (Top-Right inside Canvas) */}
         <div className="absolute top-3 right-3 z-10 flex flex-col items-end gap-1.5 sm:flex-row">
+          {suiteConfig !== 'none' && (
+            <button
+              type="button"
+              onClick={() => setShowAccessories((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-xs backdrop-blur-md transition ${
+                showAccessories
+                  ? 'border-[#DCD5CA] bg-[#FAF8F5]/92 text-[#292524] hover:bg-[#ECE6DD]'
+                  : 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
+              }`}
+            >
+              <span>{showAccessories ? 'Hide Styling' : 'Show Lamp & Styling'}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setShowBedding((v) => !v)}
