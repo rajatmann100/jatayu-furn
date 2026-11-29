@@ -51,8 +51,7 @@ function studioRenderSavePlugin(): Plugin {
 
 /**
  * Local and manual builds stay relative (`./`), which works at any subpath.
- * GitHub Actions sets PAGES_BASE_PATH from actions/configure-pages
- * (for this repo, `/jatayu-furn`).
+ * The Pages workflow sets PAGES_BASE_PATH to `/jatayu-furn`.
  */
 function pagesBase(): string {
   const raw = process.env.PAGES_BASE_PATH?.trim() ?? '';
