@@ -281,8 +281,8 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
   },
   commerce: {
     mode: 'brochure',
-    indicativePriceINR: 118000,
-    indicativePriceUSD: 1420,
+    indicativePriceINR: 32000,
+    indicativePriceUSD: 385,
     leadTimeWeeks: '4–5 Weeks Made-to-Order',
     warrantyYears: 10,
     madeToOrderLocation: 'Crafted in India · Small-Batch Atelier',
