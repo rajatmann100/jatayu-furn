@@ -498,11 +498,11 @@ export function generateWoodenCutList(
 }
 
 export function getPartImageSrc(partCode: string, finish: 'light' | 'dark'): string {
-  return `/renders/parts/${partCode.toLowerCase()}-${finish}.png`;
+  return `${import.meta.env.BASE_URL}renders/parts/${partCode.toLowerCase()}-${finish}.png`;
 }
 
 export function getPartXRayImageSrc(partCode: string, finish: 'light' | 'dark'): string {
-  return `/renders/parts/${partCode.toLowerCase()}-xray-${finish}.png`;
+  return `${import.meta.env.BASE_URL}renders/parts/${partCode.toLowerCase()}-xray-${finish}.png`;
 }
 
 export function getRequiredPartQty(

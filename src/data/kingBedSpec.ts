@@ -140,8 +140,8 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
       caption: 'Complete 3110 mm (122.4") architectural span with matched bedside tables, alabaster lamp, and stoneware styling.',
       cameraSpec: '50mm Studio Lens · Morning Key Light',
       srcByFinish: {
-        light: '/renders/king-bed-hero-light.png',
-        dark: '/renders/king-bed-hero-dark.png',
+        light: `${import.meta.env.BASE_URL}renders/king-bed-hero-light.png`,
+        dark: `${import.meta.env.BASE_URL}renders/king-bed-hero-dark.png`,
       },
     },
     {
@@ -151,8 +151,8 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
       caption: '560 mm recessed gallery tray top, flush dovetail drawer with brass pull, and 110 mm slatted shelf aligned to the bed’s sweeper clearance.',
       cameraSpec: '65mm Companion Detail · Warm Lamp Glow',
       srcByFinish: {
-        light: '/renders/king-bed-sidetable-light.png',
-        dark: '/renders/king-bed-sidetable-dark.png',
+        light: `${import.meta.env.BASE_URL}renders/king-bed-sidetable-light.png`,
+        dark: `${import.meta.env.BASE_URL}renders/king-bed-sidetable-dark.png`,
       },
     },
     {
@@ -162,8 +162,8 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
       caption: '6.5° ergonomic reading recline with removable high-resilience upholstered cushions and solid timber crown rail.',
       cameraSpec: '85mm Macro Detail · Raking Texture Light',
       srcByFinish: {
-        light: '/renders/king-bed-headboard-light.png',
-        dark: '/renders/king-bed-headboard-dark.png',
+        light: `${import.meta.env.BASE_URL}renders/king-bed-headboard-light.png`,
+        dark: `${import.meta.env.BASE_URL}renders/king-bed-headboard-dark.png`,
       },
     },
     {
@@ -173,8 +173,8 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
       caption: '270 mm solid-timber storage vault floating 110 mm (4.3") above the floor so mops and robot vacuums pass cleanly under.',
       cameraSpec: '70mm Side Elevation · Soft Rim Light',
       srcByFinish: {
-        light: '/renders/king-bed-profile-light.png',
-        dark: '/renders/king-bed-profile-dark.png',
+        light: `${import.meta.env.BASE_URL}renders/king-bed-profile-light.png`,
+        dark: `${import.meta.env.BASE_URL}renders/king-bed-profile-dark.png`,
       },
     },
     {
@@ -184,8 +184,8 @@ export const KING_BED_SPEC: ProductBrochureSpec = {
       caption: 'Two independent center-hinged solid-wood wings open outward from each side on 4 gas pistons (2 per half) to reveal 4 dust-sealed compartments.',
       cameraSpec: '35mm Open Twin-Wing Isometric · Workshop Light',
       srcByFinish: {
-        light: '/renders/king-bed-structure-light.png',
-        dark: '/renders/king-bed-structure-dark.png',
+        light: `${import.meta.env.BASE_URL}renders/king-bed-structure-light.png`,
+        dark: `${import.meta.env.BASE_URL}renders/king-bed-structure-dark.png`,
       },
     },
   ],

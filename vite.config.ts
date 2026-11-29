@@ -50,6 +50,7 @@ function studioRenderSavePlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [react(), tailwindcss(), studioRenderSavePlugin()],
   build: {
     rollupOptions: {

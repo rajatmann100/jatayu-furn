@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npm run build && cd dist && git init && git checkout -B gh-pages && git config user.name 'Rajat Mann' && git config user.email '10899081+rajatmann100@users.noreply.github.com' && git add -A && git commit -m 'deploy: update live site' && git push -f https://github.com/rajatmann100/jatayu-furn.git gh-pages"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
