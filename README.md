@@ -4,11 +4,11 @@
 
 Visual catalog for the Garud collection. The home view is a product grid. Open a piece for a Product tab (assembled views and key specs) and a Parts tab (the components that make it).
 
+Pushes to `main` publish the site with GitHub Actions.
+
 ## Scripts
 
 - `npm install`
 - `npm run dev` — local preview
 - `npm run build` — typecheck and production build
-- `npm run deploy` — publish `dist` to the `gh-pages` branch
-
-GitHub Pages serves that branch at the live site above.
+- `npm run deploy` — older manual publish of `dist` to the `gh-pages` branch

@@ -49,8 +49,20 @@ function studioRenderSavePlugin(): Plugin {
   };
 }
 
+/**
+ * Local and manual builds stay relative (`./`), which works at any subpath.
+ * GitHub Actions sets PAGES_BASE_PATH from actions/configure-pages
+ * (for this repo, `/jatayu-furn`).
+ */
+function pagesBase(): string {
+  const raw = process.env.PAGES_BASE_PATH?.trim() ?? '';
+  if (raw === '' || raw === '/' || raw === './') return './';
+  const path = raw.startsWith('/') ? raw : `/${raw}`;
+  return path.endsWith('/') ? path : `${path}/`;
+}
+
 export default defineConfig({
-  base: './',
+  base: pagesBase(),
   plugins: [react(), tailwindcss(), studioRenderSavePlugin()],
   build: {
     chunkSizeWarningLimit: 650,
